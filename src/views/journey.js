@@ -6,6 +6,7 @@ import { openModal } from '../lib/modal.js';
 import { openWheel } from '../wheel/index.js';
 import { liveScreen } from '../lib/livescreen.js';
 import { LIVE } from '../live/defs.js';
+import { trackVideo, track } from '../lib/analytics.js';
 import CH from '../data/walkthrough-chapters.json';
 import C from '../content.json';
 
@@ -17,6 +18,7 @@ export function playWalkthrough(t = 0, { title = J.watchAll, note = null } = {})
     h('track', { kind: 'captions', src: asset('video/janpro-one-network-journey.vtt'), srclang: 'en', label: 'English (captions also burned in)' }));
   const chapters = h('div.chapters', CH.chapters.map((c) => h('button', { type: 'button', onclick: () => { v.currentTime = c.t; v.play(); } }, h('b', fmt(c.t)), c.label)));
   v.addEventListener('loadedmetadata', () => { v.currentTime = t; v.play().catch(() => {}); }, { once: true });
+  trackVideo(v, t ? 'walkthrough@' + Math.round(t) : 'walkthrough');
   openModal({ title, cls: 'media', body: h('div', note ? h('p.theater-note', note) : null, h('div.theater', v, chapters)), onClose: () => v.pause() });
 }
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -87,17 +89,17 @@ export function stopCtas(st, chap, ctx, dv) {
   const take = h('button.btn.green', { type: 'button' }, icon('wheel'), J.wheel);
   const more = dv.live ? h('button.linkish.j-more', { type: 'button', onclick: () => openWheel(st.wheel, ctx) }, 'More to try') : null;
   take.onclick = () => {
-    if (dv.live) { dv.live.guide(); return; }
+    if (dv.live) { track('live_guide', { stop: st.n }); dv.live.guide(); return; }
     if (inline) {
       const host = inline[2] === 'laptop' ? dv.el.querySelector('.screen') : dv.host;
       if (inline[2] !== 'laptop') { dv.host.innerHTML = ''; dv.host.classList.remove('phone'); dv.host.classList.add('inline-host'); const stage = h('div.sw-stage'); dv.host.appendChild(stage); mountInline(stage, st.wheel, ctx, inline); }
       else mountInline(host, st.wheel, ctx, inline);
-      take.disabled = true; take.lastChild.textContent = 'You have the wheel';
+      track('wheel_inline', { stop: st.n }); take.disabled = true; take.lastChild.textContent = 'You have the wheel';
       return;
     }
     openWheel(st.wheel, ctx);
   };
-  const show = dv.live ? h('button.btn.ghost', { type: 'button', onclick: () => dv.live.showMe() }, icon('eye'), 'Show me') : null;
+  const show = dv.live ? h('button.btn.ghost', { type: 'button', onclick: () => { track('live_show', { stop: st.n }); dv.live.showMe(); } }, icon('eye'), 'Show me') : null;
   return h('div.j-ctas', take, show,
     chap ? h('button.btn.ghost', { type: 'button', onclick: () => playWalkthrough(chap.t) }, icon('play'), J.watch) : null, more);
 }

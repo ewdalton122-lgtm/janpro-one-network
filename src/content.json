@@ -5,7 +5,16 @@
     "prepared": "Prepared for JAN-PRO by Salesforce · December 2026 · Illustrative demo data.",
     "illustrative": "Illustrative demo data",
     "forward": "Future-state concepts show the direction of the platform and are not Phase 1 scope or a commitment to specific features or dates.",
-    "lenses": false
+    "lenses": false,
+    "analytics": {
+      "provider": "umami",
+      "websiteId": "",
+      "src": "https://cloud.umami.is/script.js",
+      "hosts": [
+        "github.io"
+      ],
+      "note": "Anonymous visit counts help us improve this page. No cookies."
+    }
   },
   "dock": [
     {

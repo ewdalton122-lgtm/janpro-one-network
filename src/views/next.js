@@ -6,6 +6,7 @@ import { openModal } from '../lib/modal.js';
 import { playReel } from './welcome.js';
 import { playWalkthrough } from './journey.js';
 import C from '../content.json';
+import { trackVideo } from '../lib/analytics.js';
 
 const X = C.next;
 const initials = (n) => n.split(' ').map((w) => w[0]).join('');
@@ -14,6 +15,7 @@ function playVertical() {
   const v = h('video', { controls: true, autoplay: true, playsinline: true, style: { height: 'min(78vh, 900px)', display: 'block', margin: '0 auto', background: '#000' } },
     h('source', { src: asset('video/janpro-one-network-vertical-15s.mp4'), type: 'video/mp4' }));
   const dl = h('a.btn.small', { href: asset('video/janpro-one-network-vertical-15s.mp4'), download: 'JAN-PRO_One_Network_Vertical_15s.mp4', style: { marginTop: '12px' } }, 'Download for conference screens and mobile');
+  trackVideo(v, 'vertical');
   openModal({ title: 'The 15-second vertical', cls: 'narrow', body: h('div', { style: { textAlign: 'center' } }, v, dl), onClose: () => v.pause() });
 }
 

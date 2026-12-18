@@ -12,7 +12,7 @@ const D = C.doors;
 export default {
   id: 'doors', label: 'Where to next?', dark: true,
   build(el, ctx) {
-    const cards = D.doors.map((d, i) => h('button.door', { type: 'button', class: i === 0 ? 'first' : '', onclick: (e) => { sparkle(e.currentTarget, 22); ctx.go(d.route); } },
+    const cards = D.doors.map((d, i) => h('button.door', { type: 'button', class: i === 0 ? 'first' : '', onclick: (e) => { sparkle(e.currentTarget, 22); ctx.track('door', { to: d.route }); ctx.go(d.route); } },
       h('span.door-ico', icon(d.icon)),
       h('b.door-t', d.title),
       h('span.door-b', d.body),

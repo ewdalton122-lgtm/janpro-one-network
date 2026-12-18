@@ -4,6 +4,7 @@ import { icon } from '../lib/icons.js';
 import { trail, celebrate } from '../lib/fx.js';
 import { openModal } from '../lib/modal.js';
 import { playWalkthrough } from './journey.js';
+import { trackVideo } from '../lib/analytics.js';
 import C from '../content.json';
 
 const W = C.welcome;
@@ -12,6 +13,7 @@ export function playReel() {
   const v = h('video', { controls: true, autoplay: true, playsinline: true, preload: 'auto', poster: asset('assets/reel-poster.webp'), style: { width: '100%', display: 'block', background: '#000' } },
     h('source', { src: asset('video/janpro-one-network-reel.mp4'), type: 'video/mp4' }),
     h('track', { kind: 'captions', src: asset('video/janpro-one-network-reel.vtt'), srclang: 'en', label: 'English (captions also burned in)' }));
+  trackVideo(v, 'reel');
   openModal({ title: 'JAN-PRO, One Network · The reel', cls: 'media', body: v, onClose: () => v.pause() });
 }
 

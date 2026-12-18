@@ -5,6 +5,7 @@ import { ring, sparkle, trail, celebrate, toast } from '../lib/fx.js';
 import { openModal, modalOpen } from '../lib/modal.js';
 import { store, markDone, doneSet } from '../lib/store.js';
 import C from '../content.json';
+import { initAnalytics, track, analyticsOn } from '../lib/analytics.js';
 
 const views = new Map();
 const built = new Set();
@@ -16,7 +17,7 @@ let presentTrack = null;
 export function registerView(v) { views.set(v.id, v); }
 
 /* ---------- routing ---------- */
-const ROUTE_VIEW = { welcome: 'welcome', heard: 'heard', doors: 'doors', demand: 'journey', lead: 'journey', deal: 'journey', journey: 'journey', run: 'run', value: 'value', phase2: 'future', vision: 'vision', next: 'next', response: 'response' };
+const ROUTE_VIEW = { welcome: 'welcome', heard: 'heard', doors: 'doors', demand: 'journey', lead: 'journey', deal: 'journey', journey: 'journey', run: 'run', value: 'value', phase2: 'future', vision: 'vision', next: 'next', response: 'response', links: 'links' };
 const ALIAS = { network: '#/run', 'today-tomorrow': '#/heard', future: '#/phase2', roadmap: '#/vision' };
 const MAXSTOP = 7;
 const chapterOf = (n) => C.chapters.find((c) => (c.stops || []).includes(n));
@@ -58,12 +59,13 @@ async function onRoute() {
   const next = views.get(id);
   ensureBuilt(next);
   if (current === id) {
-    if (param !== currentParam) { currentParam = param; updateDock(); next.enter && next.enter(param, ctx, true); }
+    if (param !== currentParam) { currentParam = param; updateDock(); track('view', { view: dockIdFor(id, param), path: location.hash.replace(/\?.*$/, '') }); next.enter && next.enter(param, ctx, true); }
     return;
   }
   if (busy) { busy = false; }
   const prev = current ? views.get(current) : null;
   current = id; currentParam = param;
+  track('view', { view: dockIdFor(id, param), path: location.hash.replace(/\?.*$/, '') || '#/' });
   document.body.classList.toggle('dark-foot', !!next.dark);
   updateDock();
   next.enter && next.enter(param, ctx, false);
@@ -184,6 +186,7 @@ function shareLink() {
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast(C.meter.copied), () => toast(url, 'link'));
 }
 export function complete(id, el) {
+  track('interact', { id });
   if (!markDone(id)) { if (el) sparkle(el, 18); return; }
   updateMeter();
   if (el) sparkle(el, 40);
@@ -270,11 +273,13 @@ function updatePresentBar(i) { if (pbar) pbar.querySelector('.count').textConten
 /* ---------- footer ---------- */
 function buildFoot() {
   $('#foot').append(h('span.pill', C.meta.prepared));
+  if (analyticsOn() && C.meta.analytics.note) $('#foot').append(h('span.pill.privacy', C.meta.analytics.note));
 }
 
-export const ctx = { go, complete, setLens, wipe, togglePresent, get lens() { return store.get('lens'); } };
+export const ctx = { go, complete, setLens, wipe, togglePresent, track, get lens() { return store.get('lens'); } };
 
 export function startShell() {
+  initAnalytics();
   buildDock(); buildTopbar(); buildFoot(); swipe();
   addEventListener('hashchange', onRoute);
   addEventListener('keydown', onKey);
