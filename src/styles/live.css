@@ -126,3 +126,4 @@
 @container (max-width: 640px) { .ls-pop { font-size: 12px; } .ls-ph b { font-size: 13px; } }
 
 .j-device.inline-host { width: 100%; }
+.run-corp .j-more { color: #8FD3F5; }
