@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { h, asset, sleep, reduced } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { openModal } from '../lib/modal.js';
+import { present } from '../lib/modal.js';
 import { sparkle, toast } from '../lib/fx.js';
 import C from '../content.json';
 
@@ -13,7 +13,7 @@ const SKY = {
 };
 const sk = (c) => `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SKY[c]}</svg>`;
 
-export function openCampaign(ctx) {
+export function openCampaign(ctx, opts = {}) {
   const tag = h('input', { type: 'text', value: K.tagline, 'aria-label': K.taglineLabel, maxlength: 40 });
   const gen = h('button.btn.green', { type: 'button' }, icon('spark'), K.generate);
   const brief = h('div.cp-brief.card', { hidden: true });
@@ -53,7 +53,7 @@ export function openCampaign(ctx) {
     picker.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     sparkle(emailHero, 24); ctx.complete('campaign');
   });
-  openModal({
+  return present({
     title: 'Campaign once, scale everywhere · Take the wheel',
     body: h('div.cp',
       h('div.cp-left',
@@ -61,5 +61,5 @@ export function openCampaign(ctx) {
         brief, seq),
       h('div.cp-right', role, email, regionalBtn, picker),
       h('p.w-foot', icon('alert'), 'Illustrative campaign experience based on the Dec 17 demo.'))
-  });
+  }, opts.mount);
 }

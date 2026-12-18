@@ -6,8 +6,7 @@ import { buildMap, city, cityNames, DEMO_OFFICES, HQ, WEB, arcPath, ORG, resolve
 import { buildHub } from '../lib/hub.js';
 import { askChange } from '../lib/askchange.js';
 import { openBeatClock } from '../games/beatclock.js';
-import { openWheel } from '../wheel/index.js';
-import { device, playWalkthrough } from './journey.js';
+import { device, stopCtas } from './journey.js';
 import CH from '../data/walkthrough-chapters.json';
 import C from '../content.json';
 
@@ -19,17 +18,17 @@ const STEPS = R.steps.filter((x) => !x.route);
 function corpStep(ctx) {
   const st = J.stops[7];
   const chap = CH.chapters.find((c) => c.stop === 8);
+  const dv = device(st, ctx);
+  const host = h('div.j-device', { class: st.device }, dv.el); dv.host = host;
   return h('div.j-panel.run-corp',
     h('div.j-copy',
       h('h2.h-lg', st.title),
       h('div.j-chips', st.chips.map((c) => h('span.badge', c))),
       h('div.j-block', h('h3', J.happening), h('p', st.happening)),
       h('div.j-block.matters', h('h3', J.matters), h('p', st.matters)),
-      h('div.j-ctas',
-        h('button.btn.green', { type: 'button', onclick: () => openWheel(st.wheel, ctx) }, icon('wheel'), J.wheel),
-        chap ? h('button.btn.ghost', { type: 'button', onclick: () => playWalkthrough(chap.t) }, icon('play'), J.watch) : null),
+      stopCtas(st, chap, ctx, dv),
       illus()),
-    h('div.j-device', { class: st.device }, device(st)));
+    host);
 }
 
 /* ---------- step 3: the live network map (tomorrow only) ---------- */

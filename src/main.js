@@ -2,6 +2,7 @@ import './styles/base.css';
 import './styles/views.css';
 import './styles/wheel.css';
 import './styles/v2.css';
+import './styles/live.css';
 import { registerView, startShell } from './shell/shell.js';
 import welcome from './views/welcome.js';
 import run from './views/run.js';

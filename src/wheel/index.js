@@ -50,4 +50,4 @@ function openBrief(ctx) {
 }
 
 const MAPW = { agent: openAgent, campaign: openCampaign, zip: openZip, brief: openBrief, leadwork: openLeadwork, sitewalk: openSitewalk, cbo: openCbo, balance: openBalance };
-export function openWheel(id, ctx) { (MAPW[id] || openZip)(ctx); }
+export function openWheel(id, ctx, opts) { return (MAPW[id] || openZip)(ctx, opts); }

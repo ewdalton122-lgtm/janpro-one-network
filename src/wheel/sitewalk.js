@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { h, asset, sleep, reduced, fmtUsd } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { openModal } from '../lib/modal.js';
+import { present } from '../lib/modal.js';
 import { sparkle, toast, typeInto } from '../lib/fx.js';
 import C from '../content.json';
 
@@ -42,7 +42,7 @@ export function parseWalk(raw) {
   return r;
 }
 
-export function openSitewalk(ctx) {
+export function openSitewalk(ctx, opts = {}) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const log = h('div.fa-log', { role: 'log', 'aria-live': 'polite' });
   const bubble = (who, text) => { const b = h('div.fa-b', { class: who }, text || ''); log.appendChild(b); log.scrollTop = log.scrollHeight; return b; };
@@ -157,12 +157,12 @@ export function openSitewalk(ctx) {
   const phone = h('div.phone.fa-phone', h('div.screen',
     h('div.fa-top', h('img', { src: asset('assets/brand/agentforce-icon.png'), alt: '' }), h('b', S.assistant), h('span', 'Music Row Law Group')),
     log, live, h('div.fa-input', input, micBtn, sendBtn)));
-  openModal({
+  return present({
     title: 'Site walk to proposal · Take the wheel',
     body: h('div.sw',
       h('div.sw-left', phone, h('div.sw-opts', playBtn, h('span.muted.small', SR ? 'Or tap the mic and describe your own building.' : S.micOff))),
       h('div.sw-right', card, after),
       h('p.w-foot', icon('shield'), 'Parsing logic and stage-gate messages come from the JAN-PRO demo org. Prices are always the rep\'s number. Illustrative demo data.')),
     onClose: () => { try { rec && rec.abort(); } catch { /* noop */ } }
-  });
+  }, opts.mount);
 }

@@ -39,3 +39,10 @@ export function openModal({ title, body, cls = '', onClose, label }) {
   return api;
 }
 export const modalOpen = () => stack.length > 0;
+
+/** Open as a modal, or mount inline into `mount` (used to run a wheel inside the device on the page). */
+export function present({ title, body, cls = '', onClose, label }, mount) {
+  if (!mount) return openModal({ title, body, cls, onClose, label });
+  mount.innerHTML = ''; mount.appendChild(h('div.inline-wheel', body));
+  return { close() { onClose && onClose(); }, panel: mount, el: mount };
+}

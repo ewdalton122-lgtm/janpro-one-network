@@ -1107,7 +1107,8 @@
       "night": "Scrubbed the night shift",
       "value": "Explored the value",
       "askchange": "Asked for a change",
-      "hub": "Switched the hub view"
+      "hub": "Switched the hub view",
+      "live": "Clicked through a Salesforce screen"
     }
   },
   "present": {

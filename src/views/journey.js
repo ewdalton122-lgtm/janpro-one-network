@@ -4,6 +4,8 @@ import { icon } from '../lib/icons.js';
 import { illus } from '../lib/fx.js';
 import { openModal } from '../lib/modal.js';
 import { openWheel } from '../wheel/index.js';
+import { liveScreen } from '../lib/livescreen.js';
+import { LIVE } from '../live/defs.js';
 import CH from '../data/walkthrough-chapters.json';
 import C from '../content.json';
 
@@ -49,29 +51,55 @@ function phonePreview() {
     h('div.pv-mic', icon('mic')));
 }
 
-export function device(stop) {
-  const hot = (stop.hotspots || []).map((hs, i) => {
-    const b = h('button.hot', { type: 'button', style: { left: hs.x + '%', top: hs.y + '%' }, 'aria-label': hs.label, 'aria-expanded': 'false' }, String(i + 1));
-    return b;
-  });
+const INLINE = { agent: [1280, 800, 'laptop'], campaign: [1280, 800, 'laptop'], sitewalk: [1220, 780, 'stage'] };
+
+/** Device for a stop. Live Salesforce screens where we have captures; HTML previews otherwise. Returns { el, live }. */
+export function device(stop, ctx) {
+  const def = LIVE[stop.n];
+  if (def && ctx) {
+    const live = liveScreen(def, ctx);
+    const screen = h('div.screen.live', live.el);
+    return { el: h('div.laptop', h('div.bezel', screen), h('div.base')), live };
+  }
   let screen;
   if (stop.screen === 'agent') screen = h('div.screen', agentPreview());
   else if (stop.screen === 'campaigns') screen = h('div.screen', campaignPreview());
   else if (stop.device === 'phone') screen = h('div.screen', phonePreview());
-  else screen = h('div.screen.kenburns', h('img.shot', { src: asset(`assets/screens/${stop.screen}.webp`), alt: `Demo org screen: ${stop.title}`, loading: 'lazy' }), hot);
-  const tip = h('div.hot-tip', { hidden: true });
-  screen.appendChild(tip);
-  hot.forEach((b, i) => {
-    const show = () => {
-      hot.forEach((x) => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', 'true');
-      tip.textContent = stop.hotspots[i].label; tip.hidden = false;
-      const x = Math.min(stop.hotspots[i].x, 70); tip.style.left = `calc(${x}% - 14px)`; tip.style.top = `calc(${stop.hotspots[i].y}% + 22px)`;
-    };
-    b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
-    b.addEventListener('mouseleave', () => { tip.hidden = true; b.setAttribute('aria-expanded', 'false'); });
-  });
-  if (stop.device === 'phone') return h('div.phone', screen);
-  return h('div.laptop', h('div.bezel', screen), h('div.base'));
+  else screen = h('div.screen.kenburns', h('img.shot', { src: asset(`assets/screens/${stop.screen}.webp`), alt: `Demo org screen: ${stop.title}`, loading: 'lazy' }));
+  const el = stop.device === 'phone' ? h('div.phone', screen) : h('div.laptop', h('div.bezel', screen), h('div.base'));
+  return { el, live: null, screen };
+}
+
+/** Run a wheel inside the device area, scaled to fit (keeps the user "in the UI"). */
+export function mountInline(host, id, ctx, [w, hh, kind]) {
+  const inner = h('div.scaled', { style: { width: w + 'px', height: hh + 'px', overflow: 'auto' } });
+  const fit = () => { const s = Math.min(host.clientWidth / w, host.clientHeight / hh) || 1; inner.style.transform = `scale(${s})`; inner.style.left = (host.clientWidth - w * s) / 2 + 'px'; inner.style.top = (host.clientHeight - hh * s) / 2 + 'px'; };
+  host.innerHTML = ''; host.appendChild(inner);
+  openWheel(id, ctx, { mount: inner });
+  const ro = new ResizeObserver(fit); ro.observe(host); fit();
+  if (!reduced()) gsap.fromTo(inner, { opacity: 0 }, { opacity: 1, duration: .4 });
+  return ro;
+}
+
+/** CTAs for a stop: Take the wheel runs in the device (live screen guide or inline wheel); Show me plays it. */
+export function stopCtas(st, chap, ctx, dv) {
+  const inline = INLINE[st.wheel];
+  const take = h('button.btn.green', { type: 'button' }, icon('wheel'), J.wheel);
+  const more = dv.live ? h('button.linkish.j-more', { type: 'button', onclick: () => openWheel(st.wheel, ctx) }, 'More to try') : null;
+  take.onclick = () => {
+    if (dv.live) { dv.live.guide(); return; }
+    if (inline) {
+      const host = inline[2] === 'laptop' ? dv.el.querySelector('.screen') : dv.host;
+      if (inline[2] !== 'laptop') { dv.host.innerHTML = ''; dv.host.classList.remove('phone'); dv.host.classList.add('inline-host'); const stage = h('div.sw-stage'); dv.host.appendChild(stage); mountInline(stage, st.wheel, ctx, inline); }
+      else mountInline(host, st.wheel, ctx, inline);
+      take.disabled = true; take.lastChild.textContent = 'You have the wheel';
+      return;
+    }
+    openWheel(st.wheel, ctx);
+  };
+  const show = dv.live ? h('button.btn.ghost', { type: 'button', onclick: () => dv.live.showMe() }, icon('eye'), 'Show me') : null;
+  return h('div.j-ctas', take, show,
+    chap ? h('button.btn.ghost', { type: 'button', onclick: () => playWalkthrough(chap.t) }, icon('play'), J.watch) : null, more);
 }
 
 const CHS = C.chapters;
@@ -111,6 +139,9 @@ export default {
     const last = idx === ch.stops.length - 1;
     const nc = nextChapter(ch);
     const chap = CH.chapters.find((c) => c.stop === n);
+    const dv = device(st, this.ctx);
+    const devWrap = h('div.j-device', { class: st.device }, dv.el);
+    dv.host = devWrap;
     const panel = h('div.j-panel',
       h('div.j-copy',
         h('div.j-meta', h('span.j-n', `Stop ${idx + 1} of ${ch.stops.length}`), h('span.j-chip', ch.label)),
@@ -118,15 +149,15 @@ export default {
         h('div.j-chips', st.chips.map((c) => h('span.badge', c))),
         h('div.j-block', h('h3', J.happening), h('p', st.happening)),
         h('div.j-block.matters', h('h3', J.matters), h('p', st.matters)),
-        h('div.j-ctas',
-          h('button.btn.green', { type: 'button', onclick: () => openWheel(st.wheel, this.ctx) }, icon('wheel'), J.wheel),
-          chap ? h('button.btn.ghost', { type: 'button', onclick: () => playWalkthrough(chap.t) }, icon('play'), J.watch) : null),
+        stopCtas(st, chap, this.ctx, dv),
         h('div.j-nav',
           h('button.round', { type: 'button', 'aria-label': 'Previous stop', disabled: n === 1, onclick: () => this.ctx.go(`#/journey/${n - 1}`) }, icon('left')),
           last ? null : h('button.round', { type: 'button', 'aria-label': 'Next stop', onclick: () => this.ctx.go(`#/journey/${n + 1}`) }, icon('arrow')),
           last && nc ? h('button.btn.small.j-nextch', { type: 'button', onclick: () => this.ctx.go(nc.stops ? `#/journey/${nc.stops[0]}` : chRoute(nc)) }, `${J.chapterNext}: ${nc.label}`, icon('arrow')) : null,
           illus())),
-      h('div.j-device', { class: st.device }, device(st)));
+      devWrap);
+    if (this.live) this.live.destroy();
+    this.live = dv.live;
     const old = this.stage.firstChild;
     this.stage.appendChild(panel);
     if (old) {

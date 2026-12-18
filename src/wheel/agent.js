@@ -1,12 +1,12 @@
 import { h, asset, sleep } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { openModal } from '../lib/modal.js';
+import { present } from '../lib/modal.js';
 import { sparkle, typeInto, ring } from '../lib/fx.js';
 import C from '../content.json';
 
 const A = C.wheel.agent;
 
-export function openAgent(ctx) {
+export function openAgent(ctx, opts = {}) {
   const log = h('div.ag-log', { role: 'log', 'aria-live': 'polite' });
   const chips = h('div.ag-chips');
   let asked = 0;
@@ -46,5 +46,5 @@ export function openAgent(ctx) {
     h('div.body',
       h('div.ag-site', h('img', { src: asset('assets/brand/janpro-logo-color.png'), alt: 'JAN-PRO' }), h('div.ag-hero', h('b', 'The Highest Level of Commercial Cleaning Services, Guaranteed.'), h('span', 'Certified local owners · Measurable Cleaning. Guaranteed Results®'))),
       h('div.ag-widget', h('div.ag-wh', h('img', { src: asset('assets/brand/agentforce-icon.png'), alt: '' }), h('b', 'JAN-PRO assistant'), h('span.on', 'Online')), log, chips)));
-  openModal({ title: 'AI search to agent · Take the wheel', body: h('div.ag', site, side, h('p.w-foot', icon('alert'), 'Illustrative website-agent experience based on the Dec 17 demo. Answers drawn from public JAN-PRO messaging.')) });
+  return present({ title: 'AI search to agent · Take the wheel', body: h('div.ag', site, side, h('p.w-foot', icon('alert'), 'Illustrative website-agent experience based on the Dec 17 demo. Answers drawn from public JAN-PRO messaging.')) }, opts.mount);
 }
