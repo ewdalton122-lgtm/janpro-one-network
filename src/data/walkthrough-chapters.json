@@ -1,0 +1,64 @@
+{
+ "chapters": [
+  {
+   "stop": null,
+   "t": 0.2,
+   "label": "Welcome: one lead, start to finish"
+  },
+  {
+   "stop": 1,
+   "t": 10.1,
+   "label": "AI search to agent"
+  },
+  {
+   "stop": 2,
+   "t": 35.8,
+   "label": "Campaign once, scale everywhere"
+  },
+  {
+   "stop": 3,
+   "t": 60.9,
+   "label": "Lead lands, routed by ZIP"
+  },
+  {
+   "stop": 4,
+   "t": 81.4,
+   "label": "The day, curated"
+  },
+  {
+   "stop": 5,
+   "t": 107.2,
+   "label": "Work the lead"
+  },
+  {
+   "stop": 6,
+   "t": 149.8,
+   "label": "Site walk to proposal"
+  },
+  {
+   "stop": null,
+   "t": 171.5,
+   "label": "Guardrails and a clean close"
+  },
+  {
+   "stop": 7,
+   "t": 206.5,
+   "label": "Franchise sales"
+  },
+  {
+   "stop": 8,
+   "t": 230.9,
+   "label": "Corporate, live"
+  },
+  {
+   "stop": null,
+   "t": 260.3,
+   "label": "The night shift: Phase 2"
+  },
+  {
+   "stop": null,
+   "t": 297.3,
+   "label": "One network"
+  }
+ ]
+}

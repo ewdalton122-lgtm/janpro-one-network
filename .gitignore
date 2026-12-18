@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+# Confidential requirements response: never committed or published
+src/private/
+src/views/response.js
+src/styles/response.css
+src/main-private.js
+src/standalone.js
+src/styles/standalone-fonts.css
+response.html
+vite.private.config.js
+vite.standalone.config.js
+private-site/
+standalone/
+src/private-flag.js

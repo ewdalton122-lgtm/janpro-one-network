@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAN-PRO - One hub, every office (data model)</title>
+<style>
+    :root {
+        --jp-navy: #001e60;
+        --jp-navy-deep: #001040;
+        --jp-royal: #003da5;
+        --jp-sky: #0d9ddb;
+        --jp-green: #78be21;
+        --jp-green-dark: #1a6e00;
+        --jp-orange: #e8892b;
+        --jp-charcoal: #222222;
+        --jp-muted: #5a6275;
+        --jp-gray: #c8cdd8;
+        --jp-line: #e6e9f0;
+        --jp-bg: #f7f8fb;
+        --jp-font: "Salesforce Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: var(--jp-font); color: var(--jp-charcoal); background: var(--jp-bg); display: flex; flex-direction: column; }
+    button { font-family: inherit; }
+
+    .top { background: var(--jp-navy); color: #fff; display: flex; align-items: center; gap: 22px; padding: 0 28px; height: 64px; flex-shrink: 0; }
+    .top img { height: 32px; filter: brightness(0) invert(1); }
+    .top .ttl { font-size: 15px; opacity: .85; border-left: 1px solid rgba(255,255,255,.25); padding-left: 20px; }
+    .tabs { margin-left: auto; display: flex; gap: 6px; background: rgba(255,255,255,.08); padding: 4px; border-radius: 999px; }
+    .tabs button { border: 0; background: none; color: rgba(255,255,255,.78); font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .tabs button .n { width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.15); display: grid; place-items: center; font-size: 11px; }
+    .tabs button.on { background: #fff; color: var(--jp-navy); }
+    .tabs button.on .n { background: var(--jp-green); color: #fff; }
+
+    .view { display: none; flex: 1; min-height: 0; }
+    .view.on { display: flex; animation: fade .3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 18px 10px 14px 28px; }
+    .stage h1 { margin: 0; font-size: 24px; color: var(--jp-navy); font-weight: 700; }
+    .stage .sub { margin: 4px 0 0; color: var(--jp-muted); font-size: 14px; }
+    .canvas { flex: 1; min-height: 0; position: relative; }
+    .canvas svg { width: 100%; height: 100%; display: block; }
+
+    .side { width: 360px; flex-shrink: 0; padding: 18px 28px 18px 10px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,30,96,.08); padding: 16px 18px; }
+    .card h2 { margin: 0 0 10px; font-size: 12px; color: var(--jp-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg button { border: 1px solid var(--jp-line); background: #fff; border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600; color: var(--jp-navy); cursor: pointer; text-align: left; transition: background .15s, border-color .15s; }
+    .seg button small { display: block; font-weight: 400; color: var(--jp-muted); font-size: 11px; margin-top: 1px; }
+    .seg button:hover { background: #f3f7ff; border-color: #cfe0f7; }
+    .seg button.on { background: var(--jp-navy); border-color: var(--jp-navy); color: #fff; }
+    .seg button.on small { color: rgba(255,255,255,.75); }
+
+    .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .count { background: var(--jp-bg); border-radius: 10px; padding: 10px 12px; }
+    .count .v { font-size: 24px; font-weight: 800; color: var(--jp-navy); transition: color .2s; }
+    .count .k { font-size: 12px; color: var(--jp-muted); }
+    .scope { margin-top: 10px; font-size: 13px; line-height: 1.45; color: #3c4559; }
+    .scope b { color: var(--jp-navy); }
+    .lock { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #8a5a00; background: #fff3d6; border-radius: 999px; padding: 4px 10px; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+    .split h3 { margin: 0 0 6px; font-size: 12px; color: var(--jp-navy); }
+    .split ul { margin: 0; padding-left: 16px; color: #3c4559; line-height: 1.55; }
+
+    .btn { border: 0; border-radius: 999px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn.primary { background: var(--jp-green); color: #fff; }
+    .btn.primary:hover { background: #69a81c; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .release { font-size: 12px; color: var(--jp-muted); margin-top: 8px; line-height: 1.45; min-height: 34px; }
+    .release b { color: var(--jp-green-dark); }
+
+    .legend { display: flex; gap: 18px; font-size: 12px; color: var(--jp-muted); padding: 0 0 2px; flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--jp-royal); vertical-align: middle; margin-right: 6px; }
+    .legend i.dash { border-top-style: dashed; border-color: var(--jp-muted); }
+    .legend i.dot { width: 9px; height: 9px; border: 0; border-radius: 50%; background: var(--jp-sky); }
+    .legend i.dot.g { background: var(--jp-green); }
+
+    /* svg */
+    .office { cursor: pointer; transition: opacity .3s; }
+    .office circle.o { fill: #fff; stroke: var(--jp-royal); stroke-width: 2.5; transition: fill .25s, stroke .25s; }
+    .office:hover circle.o { fill: #eef4ff; }
+    .office.sel circle.o { fill: var(--jp-royal); }
+    .office.sel text { fill: #fff; }
+    .office.dim { opacity: .22; }
+    .office.ghost circle.o { stroke-dasharray: 5 4; stroke: var(--jp-gray); }
+    .office.hit circle.o { stroke: var(--jp-green); stroke-width: 4; }
+    .office.done circle.o { stroke: var(--jp-green); }
+    .spoke { stroke: #b9c8e6; stroke-width: 2; transition: opacity .3s, stroke .3s; }
+    .spoke.dim { opacity: .15; }
+    .spoke.sel { stroke: var(--jp-royal); stroke-width: 3; }
+    .trunk { stroke: #b9c8e6; stroke-width: 2; fill: none; }
+    .ext rect { fill: #fff; stroke: var(--jp-line); }
+    .ext text { fill: var(--jp-navy); font-size: 13px; font-weight: 600; }
+    .ext text.s { fill: var(--jp-muted); font-size: 11px; font-weight: 400; }
+    .ext.api rect { stroke: var(--jp-gray); stroke-dasharray: 5 4; fill: #fbfcfe; }
+    .trunk.hq { stroke: #bfe09a; }
+    .ext.hq rect { fill: #f4faec; stroke: var(--jp-green); stroke-width: 1.5; }
+    .ext.hq.api rect { fill: #f8fcf3; stroke: #a9d47a; stroke-dasharray: 5 4; }
+    .ext.hq text { fill: var(--jp-green-dark); }
+    .zone.hq { fill: var(--jp-green-dark); }
+    .zone.sub { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: none; }
+    .zone { font-size: 11px; font-weight: 700; letter-spacing: .08em; fill: var(--jp-muted); text-transform: uppercase; }
+    .ring { fill: none; stroke: var(--jp-green); stroke-width: 3; opacity: 0; }
+    .ring.go { animation: ripple 1.6s ease-out forwards; }
+    @keyframes ripple { 0% { opacity: .9; r: 96; } 100% { opacity: 0; r: 300; } }
+    .check { opacity: 0; transition: opacity .25s; }
+    .check.on { opacity: 1; }
+
+    /* data model */
+    .model { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto auto; gap: 18px; align-content: center; padding: 6px 0; }
+    .lane { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; }
+    .lane-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 10px 12px; border-radius: 10px; line-height: 1.3; }
+    .lane-label small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; margin-top: 3px; opacity: .85; }
+    .lane.client .lane-label { background: #e3f3fb; color: #06628b; }
+    .lane.cbo .lane-label { background: #e9f6dc; color: var(--jp-green-dark); }
+    .lane.core .lane-label { background: #e8edf8; color: var(--jp-navy); }
+    .chain { display: flex; align-items: stretch; gap: 0; }
+    .node { flex: 1; min-width: 0; min-height: 118px; background: #fff; border: 2px solid var(--jp-line); border-radius: 12px; padding: 16px 14px; cursor: pointer; transition: border-color .15s, box-shadow .15s, opacity .2s, transform .15s; position: relative; }
+    .node:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,30,96,.12); }
+    .node .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; margin-bottom: 6px; }
+    .client .node .ic { background: #e3f3fb; }
+    .cbo .node .ic { background: #e9f6dc; }
+    .core .node .ic { background: #e8edf8; }
+    .node b { display: block; font-size: 15px; color: var(--jp-navy); }
+    .node span { display: block; font-size: 13px; color: var(--jp-muted); margin-top: 2px; line-height: 1.35; }
+    .node.sel { border-color: var(--jp-royal); box-shadow: 0 0 0 4px rgba(0,61,165,.12); }
+    .node.rel { border-color: var(--jp-sky); }
+    .model.focus .node:not(.sel):not(.rel) { opacity: .35; }
+    .arrow { width: 26px; flex-shrink: 0; display: grid; place-items: center; color: var(--jp-gray); font-size: 18px; }
+    .bridge { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+    .bridge .links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--jp-muted); }
+    .bridge .links span { background: #fff; border: 1px dashed var(--jp-gray); border-radius: 999px; padding: 4px 10px; }
+    .bridge .links b { color: var(--jp-navy); }
+
+    .detail .t { display: flex; gap: 10px; align-items: center; }
+    .detail .t .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 19px; background: #e8edf8; }
+    .detail .t b { font-size: 16px; color: var(--jp-navy); display: block; }
+    .detail .t small { font-size: 12px; color: var(--jp-muted); }
+    .detail p { font-size: 13px; line-height: 1.5; color: #3c4559; margin: 12px 0 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { font-size: 12px; background: var(--jp-bg); border: 1px solid var(--jp-line); border-radius: 999px; padding: 3px 9px; color: #3c4559; }
+    .chip.req { background: #e8edf8; border-color: #d3dcf0; color: var(--jp-navy); font-weight: 600; font-size: 11px; }
+    .who { margin-top: 10px; display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 12px; }
+    .who dt { color: var(--jp-muted); }
+    .who dd { margin: 0; color: #3c4559; }
+    .hint { font-size: 12px; color: var(--jp-muted); }
+
+    /* funnel */
+    .funnel { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6px 0; }
+    .row-h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--jp-muted); display: flex; align-items: center; gap: 10px; }
+    .row-h .tag { font-size: 11px; text-transform: none; letter-spacing: 0; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .stages { display: grid; gap: 8px; }
+    .stages.c8 { grid-template-columns: repeat(8, 1fr); }
+    .stages.c6 { grid-template-columns: repeat(6, 1fr); }
+    .stg { background: #fff; border: 2px solid var(--jp-line); border-radius: 10px; padding: 12px 10px; transition: border-color .2s, background .2s, opacity .2s; min-height: 104px; }
+    .stg .n { font-size: 11px; font-weight: 700; color: var(--jp-muted); }
+    .stg b { display: block; font-size: 14px; color: var(--jp-navy); margin-top: 2px; }
+    .stg span { display: block; font-size: 11px; color: var(--jp-muted); margin-top: 5px; line-height: 1.35; }
+    .stg span em { font-style: normal; color: var(--jp-royal); font-weight: 600; }
+    .stg.on { border-color: var(--jp-royal); background: #f3f7ff; }
+    .stages.focus .stg:not(.on) { opacity: .4; }
+    .events { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .ev { border: 0; border-radius: 12px; padding: 14px 12px; background: var(--jp-navy); color: #fff; text-align: left; cursor: pointer; transition: transform .15s, background .15s, opacity .2s; }
+    .ev:hover { transform: translateY(-2px); }
+    .ev .n { font-size: 11px; opacity: .7; font-weight: 700; }
+    .ev b { display: block; font-size: 14px; margin-top: 2px; }
+    .ev.on { background: var(--jp-green); }
+    .events.focus .ev:not(.on) { opacity: .45; }
+    .maparrows { height: 70px; position: relative; }
+    .maparrows svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .maparrows path { fill: none; stroke: #b9c8e6; stroke-width: 2; transition: stroke .2s, opacity .2s; }
+    .maparrows path.on { stroke: var(--jp-green); stroke-width: 3; }
+    .maparrows.focus path:not(.on) { opacity: .25; }
+    .cbo-row .stg { border-color: #d9eec4; }
+    .cbo-row .stg.sub { border-style: dashed; }
+    .capture { font-size: 13px; line-height: 1.5; color: #3c4559; }
+    .capture .src { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+    .badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 3px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+    .badge.auto { background: #e9f6dc; color: var(--jp-green-dark); }
+    .badge.rep { background: #e3f3fb; color: #06628b; }
+    .badge.int { background: #f1f2f6; color: var(--jp-muted); border: 1px dashed var(--jp-gray); }
+</style>
+</head>
+<body>
+
+<header class="top">
+    <img src="../assets/brand/jp-logo-bluegreen.png" alt="JAN-PRO">
+    <div class="ttl">One hub. Every office. One record of truth.</div>
+    <nav class="tabs">
+        <button class="on" data-view="hub"><span class="n">1</span>Lead flow</button>
+        <button data-view="model"><span class="n">2</span>What's in the hub</button>
+        <button data-view="funnel"><span class="n">3</span>One funnel</button>
+    </nav>
+</header>
+
+<!-- 1. LEAD FLOW -->
+<section class="view on" id="v-hub">
+    <div class="stage">
+        <h1>Every lead lands in the hub first, then goes to the right office</h1>
+        <p class="sub">Leads come in once, get cleaned up and checked for duplicates, then route by zip to the right office. Results flow back to HQ: won deals and monthly value, live on HQ dashboards and in the systems HQ runs on.</p>
+        <div class="canvas"><svg id="hubsvg" viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="legend">
+            <span><i class="dot"></i>New lead routing to an office</span>
+            <span><i class="dot g"></i>Results back to HQ (won, monthly value)</span>
+            <span><i></i>In today's demo</span>
+            <span><i class="dash"></i>Connects through the API (not shown today)</span>
+        </div>
+    </div>
+    <aside class="side">
+        <div class="card">
+            <h2>Viewing as</h2>
+            <div class="seg" id="viewas">
+                <button class="on" data-as="corp">Corporate<small>Sees every office</small></button>
+                <button data-as="Nashville">Nashville<small>Office owner</small></button>
+                <button data-as="Little Rock">Little Rock<small>Office owner</small></button>
+                <button data-as="Tampa Bay">Tampa Bay<small>Office owner</small></button>
+            </div>
+        </div>
+        <div class="card">
+            <h2 id="scopeH">What corporate sees</h2>
+            <div class="counts">
+                <div class="count"><div class="v" id="cLeads">0</div><div class="k">Open leads</div></div>
+                <div class="count"><div class="v" id="cDeals">0</div><div class="k">Open deals</div></div>
+                <div class="count"><div class="v" id="cClients">0</div><div class="k">Client accounts</div></div>
+                <div class="count"><div class="v" id="cCbos">0</div><div class="k">CBOs</div></div>
+            </div>
+            <div class="scope" id="scopeTxt"></div>
+            <div id="scopeLock"></div>
+        </div>
+        <div class="card">
+            <h2>Who controls what</h2>
+            <div class="split">
+                <div><h3>Corporate</h3><ul><li>Fields and picklists</li><li>Lead sources</li><li>Zip routing map</li><li>Stages and templates</li><li>Network dashboards</li></ul></div>
+                <div><h3>Each office</h3><ul><li>Who works the lead</li><li>Local relationships</li><li>Its own pipeline</li><li>Its own reports</li><li>Its CBO network</li></ul></div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Change once, every office gets it</h2>
+            <button class="btn primary" id="push">Push a change to every office</button>
+            <div class="release" id="release">Example: add a required "How did you hear about us?" field to every lead.</div>
+        </div>
+    </aside>
+</section>
+
+<!-- 2. DATA MODEL -->
+<section class="view" id="v-model">
+    <div class="stage">
+        <h1>What's in the hub</h1>
+        <p class="sub">Two journeys with separate records: clients buying cleaning, and CBOs buying a franchise. The franchise office and its zips tie them together.</p>
+        <div class="model" id="model">
+            <div class="lane client">
+                <div class="lane-label">Client sales<small>Businesses buying cleaning</small></div>
+                <div class="chain">
+                    <div class="node" data-n="clead"><div class="ic">&#128229;</div><b>Client lead</b><span>Web, Piper, phone, events</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="account"><div class="ic">&#127970;</div><b>Company &amp; site</b><span>Account, location, contacts</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="opp"><div class="ic">&#128203;</div><b>Bid</b><span>Site walk, scope, monthly price</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="close"><div class="ic">&#9997;</div><b>Agreement &amp; handoff</b><span>Contract, CBO, walkthrough</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="customer"><div class="ic">&#11088;</div><b>Active customer</b><span>Start date, monthly billing</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="service"><div class="ic">&#129529;</div><b>Service &amp; quality</b><span>Requests, specials, issues</span></div>
+                </div>
+            </div>
+            <div class="lane core">
+                <div class="lane-label">Shared core<small>Owned by corporate</small></div>
+                <div class="chain">
+                    <div class="node" data-n="office"><div class="ic">&#127962;</div><b>Franchise office</b><span>Region, hours, response time, balance</span></div>
+                    <div class="arrow">&middot;</div>
+                    <div class="node" data-n="zip"><div class="ic">&#128205;</div><b>Territory zips</b><span>Zip-to-office routing map</span></div>
+                    <div class="arrow">&middot;</div>
+                    <div class="node" data-n="users"><div class="ic">&#128101;</div><b>People &amp; roles</b><span>Corporate, office owner, sales, CBO</span></div>
+                    <div class="arrow">&middot;</div>
+                    <div class="node" data-n="activity"><div class="ic">&#128222;</div><b>Activity &amp; history</b><span>Calls, emails, tasks, field changes</span></div>
+                </div>
+            </div>
+            <div class="lane cbo">
+                <div class="lane-label">CBO franchise<small>People buying a franchise</small></div>
+                <div class="chain">
+                    <div class="node" data-n="cblead"><div class="ic">&#128229;</div><b>CBO candidate</b><span>Separate lead type and pipeline</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="cbopp"><div class="ic">&#128196;</div><b>Franchise deal</b><span>Interview, disclosure, closing</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="cbo"><div class="ic">&#129529;</div><b>CBO business</b><span>Status, crew, certifications</span></div>
+                    <div class="arrow">&rsaquo;</div>
+                    <div class="node" data-n="offer"><div class="ic">&#129309;</div><b>Work offers</b><span>CBO accepts or declines</span></div>
+                </div>
+            </div>
+            <div class="bridge">
+                <div></div>
+                <div class="links">
+                    <span>A <b>work offer</b> links a won bid to a CBO business</span>
+                    <span>A <b>CBO</b> serves many active customers</span>
+                    <span><b>Every record</b> carries its franchise office</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <aside class="side">
+        <div class="card detail" id="detail"></div>
+    </aside>
+</section>
+
+<!-- 3. ONE FUNNEL -->
+<section class="view" id="v-funnel">
+    <div class="stage">
+        <h1>Eight sales stages roll up to the six outcomes corporate measures</h1>
+        <p class="sub">Offices work the stages they know. Corporate gets the same six outcomes from every office. Click an outcome to see where it comes from.</p>
+        <div class="funnel">
+            <div class="row-h">Client sales stages <span class="tag" style="background:#e3f3fb;color:#06628b">How the office works</span></div>
+            <div class="stages c8" id="stages">
+                <div class="stg" data-s="1"><div class="n">1</div><b>Potential</b><span>Lead status <em>Potential</em></span></div>
+                <div class="stg" data-s="2"><div class="n">2</div><b>Lead</b><span>Lead status <em>New</em>, <em>Engaged</em></span></div>
+                <div class="stg" data-s="3"><div class="n">3</div><b>Qualified lead</b><span>Lead status <em>Qualified</em>, converted</span></div>
+                <div class="stg" data-s="4"><div class="n">4</div><b>1st appointment</b><span>Deal stage <em>1st Appointment</em>, <em>Site Visit Complete</em></span></div>
+                <div class="stg" data-s="5"><div class="n">5</div><b>Bidding / proposal</b><span>Deal stage <em>Proposal</em>, <em>Follow-Up</em></span></div>
+                <div class="stg" data-s="6"><div class="n">6</div><b>Close</b><span>Deal stage <em>Closed Won</em> or <em>Lost</em></span></div>
+                <div class="stg" data-s="7"><div class="n">7</div><b>Customer</b><span>Account <em>Current Customer</em>, start date</span></div>
+                <div class="stg" data-s="8"><div class="n">8</div><b>Customer ongoing</b><span>Service requests, specials, quality</span></div>
+            </div>
+            <div class="maparrows" id="maparrows"><svg id="mapsvg" preserveAspectRatio="none"></svg></div>
+            <div class="row-h">Six corporate outcomes <span class="tag" style="background:#e8edf8;color:var(--jp-navy)">What corporate measures</span></div>
+            <div class="events" id="events">
+                <button class="ev" data-e="1"><div class="n">1</div><b>Received</b></button>
+                <button class="ev" data-e="2"><div class="n">2</div><b>Contacted</b></button>
+                <button class="ev" data-e="3"><div class="n">3</div><b>Assessment booked</b></button>
+                <button class="ev" data-e="4"><div class="n">4</div><b>Assessment held</b></button>
+                <button class="ev" data-e="5"><div class="n">5</div><b>Proposal sent</b></button>
+                <button class="ev" data-e="6"><div class="n">6</div><b>Won or lost</b></button>
+            </div>
+            <div class="row-h" style="margin-top:14px">CBO franchise stages <span class="tag" style="background:#e9f6dc;color:var(--jp-green-dark)">Separate pipeline, never in client nurture</span></div>
+            <div class="stages c6 cbo-row">
+                <div class="stg"><div class="n">1</div><b>Potential</b><span>CBO lead <em>Potential</em></span></div>
+                <div class="stg"><div class="n">2</div><b>Lead</b><span>CBO lead <em>New</em>, <em>Engaged</em></span></div>
+                <div class="stg"><div class="n">3</div><b>Initial interview</b><span>Franchise deal stage</span></div>
+                <div class="stg"><div class="n">4</div><b>Disclosure presentation</b><span>FDD delivered, then <em>Decision Pending</em> for the 16-day window</span></div>
+                <div class="stg"><div class="n">5</div><b>Closing</b><span>Signature checklist, funds, training date</span></div>
+                <div class="stg"><div class="n">6</div><b>CBO ongoing support</b><span>Certification, reviews, inspections</span></div>
+            </div>
+        </div>
+    </div>
+    <aside class="side">
+        <div class="card capture" id="capture"></div>
+    </aside>
+</section>
+
+<script>
+(function () {
+    'use strict';
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs, parent) {
+        var e = document.createElementNS(NS, tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+    }
+    function txt(parent, x, y, s, attrs) {
+        var t = el('text', Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {}), parent);
+        t.textContent = s;
+        return t;
+    }
+
+    /* ---------- tabs ---------- */
+    var tabs = document.querySelectorAll('.tabs button');
+    function show(v) {
+        tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); });
+        document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+        if (v === 'funnel') drawMap();
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.view); }); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === '1') show('hub');
+        if (e.key === '2') show('model');
+        if (e.key === '3') show('funnel');
+        if (e.key === 'p' || e.key === 'P') pushChange();
+    });
+
+    /* ---------- 1. lead flow ---------- */
+    var OFFICES = [
+        { name: 'Nashville', leads: 45, deals: 21, clients: 34, cbos: 13 },
+        { name: 'Little Rock', leads: 26, deals: 15, clients: 20, cbos: 4 },
+        { name: 'Tampa Bay', leads: 18, deals: 10, clients: 9, cbos: 21 },
+        { name: 'Knoxville', leads: 16, deals: 8, clients: 8, cbos: 4 },
+        { name: 'Denver', leads: 14, deals: 6, clients: 8, cbos: 4 },
+        { name: 'Orange County', leads: 20, deals: 10, clients: 8, cbos: 4, api: true },
+        { name: 'New York Metro', leads: 22, deals: 6, clients: 8, cbos: 4 },
+        { name: '+93 more', ghost: true }
+    ];
+    var NET = { leads: 162, deals: 76, clients: 95, cbos: 54 };
+    var HX = 550, HY = 300, R = 205;
+    var ANG = [-145, -105, -75, -35, 35, 75, 105, 145];
+    var SOURCES = [['Website + Piper', 'Web forms and AI chat'], ['Phone', 'Calls and texts'], ['Events + referrals', 'Trade shows, BOMA'], ['Agencies + Google', 'Landing pages, GBP']];
+    var OUTS = [['HQ dashboards', 'Every office, live', true], ['E-signature', 'Agreement signed'], ['Billing systems', 'MasterView, LoadStar'], ['Ad platforms', 'Google, Meta, Microsoft'], ['Data warehouse', 'Power BI']];
+
+    var svg = document.getElementById('hubsvg');
+    var gLines = el('g', {}, svg), gNodes = el('g', {}, svg), gPk = el('g', {}, svg);
+
+    txt(gLines, 95, 40, 'Every source', { class: 'zone' });
+    txt(gLines, 1005, 30, 'Back to HQ', { class: 'zone hq' });
+    txt(gLines, 1005, 46, 'Results + insights', { class: 'zone hq sub' });
+
+    var srcPts = SOURCES.map(function (s, i) { return { x: 95, y: 120 + i * 120, label: s }; });
+    var outPts = OUTS.map(function (s, i) { return { x: 1005, y: 96 + i * 102, label: s, live: !!s[2] }; });
+    var LJ = { x: 255, y: HY }, RJ = { x: 845, y: HY };
+
+    srcPts.forEach(function (p) {
+        el('path', { class: 'trunk', d: 'M' + (p.x + 78) + ' ' + p.y + ' C ' + (p.x + 140) + ' ' + p.y + ', ' + (LJ.x - 60) + ' ' + LJ.y + ', ' + LJ.x + ' ' + LJ.y }, gLines);
+    });
+    outPts.forEach(function (p, i) {
+        el('path', { class: 'trunk hq', d: 'M' + RJ.x + ' ' + RJ.y + ' C ' + (RJ.x + 60) + ' ' + RJ.y + ', ' + (p.x - 140) + ' ' + p.y + ', ' + (p.x - 78) + ' ' + p.y, 'stroke-dasharray': p.live ? '' : '6 5' }, gLines);
+    });
+    el('line', { class: 'trunk', x1: LJ.x, y1: LJ.y, x2: HX - 96, y2: HY }, gLines);
+    el('line', { class: 'trunk hq', x1: HX + 96, y1: HY, x2: RJ.x, y2: RJ.y }, gLines);
+
+    function extBox(p, api, hq) {
+        var g = el('g', { class: 'ext' + (api ? ' api' : '') + (hq ? ' hq' : '') }, gNodes);
+        el('rect', { x: p.x - 78, y: p.y - 26, width: 156, height: 52, rx: 10 }, g);
+        txt(g, p.x, p.y - 3, p.label[0]);
+        txt(g, p.x, p.y + 14, p.label[1], { class: 's' });
+        return g;
+    }
+    srcPts.forEach(function (p) { extBox(p, false); });
+    outPts.forEach(function (p) { extBox(p, !p.live, true); });
+
+    OFFICES.forEach(function (o, i) {
+        var a = ANG[i] * Math.PI / 180;
+        o.x = HX + R * Math.cos(a);
+        o.y = HY + R * Math.sin(a);
+        o.spoke = el('line', { class: 'spoke', x1: HX, y1: HY, x2: o.x, y2: o.y, 'stroke-dasharray': o.ghost ? '5 4' : '' }, gLines);
+        var g = el('g', { class: 'office' + (o.ghost ? ' ghost' : '') }, gNodes);
+        el('circle', { class: 'o', cx: o.x, cy: o.y, r: 44 }, g);
+        var parts = o.name.split(' ');
+        if (parts.length > 1 && o.name.length > 11) {
+            txt(g, o.x, o.y - 2, parts.slice(0, -1).join(' '), { 'font-size': 12, 'font-weight': 700, fill: '#001e60' });
+            txt(g, o.x, o.y + 12, parts[parts.length - 1], { 'font-size': 12, 'font-weight': 700, fill: '#001e60' });
+        } else {
+            txt(g, o.x, o.y + (o.ghost ? 4 : 0), o.name, { 'font-size': 12, 'font-weight': 700, fill: o.ghost ? '#5a6275' : '#001e60' });
+        }
+        if (!o.ghost) {
+            o.sub = txt(g, o.x, o.y + (parts.length > 1 && o.name.length > 11 ? 26 : 16), o.leads + ' leads', { 'font-size': 10.5, fill: '#5a6275' });
+        }
+        var chk = el('g', { class: 'check' }, g);
+        el('circle', { cx: o.x + 32, cy: o.y - 32, r: 11, fill: '#78be21' }, chk);
+        el('path', { d: 'M' + (o.x + 27) + ' ' + (o.y - 32) + ' l4 4 l7 -8', stroke: '#fff', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, chk);
+        o.g = g; o.chk = chk;
+        if (!o.ghost) g.addEventListener('click', function () { setAs(current === o.name ? 'corp' : o.name); });
+        if (o.api) {
+            var ax = o.x + 4, ay = o.y + 112;
+            el('line', { x1: o.x, y1: o.y + 44, x2: ax, y2: ay - 22, stroke: '#9aa3b5', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, gLines);
+            var ag = el('g', { class: 'ext api' }, gNodes);
+            el('rect', { x: ax - 82, y: ay - 22, width: 164, height: 44, rx: 10 }, ag);
+            txt(ag, ax, ay - 3, 'Office\u2019s own CRM', { 'font-size': 12 });
+            txt(ag, ax, ay + 12, 'e.g. GoHighLevel, via API', { class: 's' });
+        }
+    });
+
+    var hub = el('g', {}, gNodes);
+    var ring = el('circle', { class: 'ring', cx: HX, cy: HY, r: 96 }, hub);
+    el('circle', { cx: HX, cy: HY, r: 104, fill: 'rgba(0,61,165,.08)' }, hub);
+    el('circle', { cx: HX, cy: HY, r: 92, fill: '#001e60' }, hub);
+    txt(hub, HX, HY - 30, 'CORPORATE HUB', { fill: '#78be21', 'font-size': 11, 'font-weight': 700, 'letter-spacing': '.1em' });
+    txt(hub, HX, HY - 6, 'One record', { fill: '#fff', 'font-size': 17, 'font-weight': 700 });
+    txt(hub, HX, HY + 15, 'of truth', { fill: '#fff', 'font-size': 17, 'font-weight': 700 });
+    var hubSub = txt(hub, HX, HY + 40, 'Deduped \u00b7 routed by zip', { fill: 'rgba(255,255,255,.75)', 'font-size': 11 });
+
+    var current = 'corp';
+    var viewBtns = document.querySelectorAll('#viewas button');
+    function animateNum(id, to) {
+        var node = document.getElementById(id), from = parseInt(node.textContent, 10) || 0, t0 = null;
+        function step(ts) {
+            if (!t0) t0 = ts;
+            var k = Math.min(1, (ts - t0) / 450);
+            node.textContent = Math.round(from + (to - from) * k);
+            if (k < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+    function setAs(as) {
+        current = as;
+        viewBtns.forEach(function (b) { b.classList.toggle('on', b.dataset.as === as); });
+        var o = OFFICES.find(function (x) { return x.name === as; });
+        var d = o || NET;
+        animateNum('cLeads', d.leads); animateNum('cDeals', d.deals);
+        animateNum('cClients', d.clients); animateNum('cCbos', d.cbos);
+        OFFICES.forEach(function (x) {
+            var dim = !!o && x !== o;
+            x.g.classList.toggle('dim', dim);
+            x.g.classList.toggle('sel', x === o);
+            x.spoke.classList.toggle('dim', dim);
+            x.spoke.classList.toggle('sel', x === o);
+        });
+        if (o) {
+            document.getElementById('scopeH').textContent = 'What ' + as + ' sees';
+            document.getElementById('scopeTxt').innerHTML = 'Only <b>' + as + '</b> leads, deals, clients and CBOs. Same screens and fields as every other office.';
+            document.getElementById('scopeLock').innerHTML = '<span class="lock">&#128274; Other offices\u2019 leads are hidden</span>';
+            hubSub.textContent = as + ' view';
+        } else {
+            document.getElementById('scopeH').textContent = 'What corporate sees';
+            document.getElementById('scopeTxt').innerHTML = '<b>Every office</b> in one place: the whole network\u2019s leads, pipeline, clients and CBOs. Corporate decides what each office can see.';
+            document.getElementById('scopeLock').innerHTML = '';
+            hubSub.textContent = 'Deduped \u00b7 routed by zip';
+        }
+    }
+    viewBtns.forEach(function (b) { b.addEventListener('click', function () { setAs(b.dataset.as); }); });
+    setAs('corp');
+
+    /* packets */
+    function lerp(a, b, k) { return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; }
+    function travel(points, color, ms, done) {
+        var dot = el('circle', { r: 7, fill: color, stroke: '#fff', 'stroke-width': 2 }, gPk);
+        var lens = [], total = 0;
+        for (var i = 1; i < points.length; i++) {
+            var l = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+            lens.push(l); total += l;
+        }
+        var t0 = null;
+        function step(ts) {
+            if (!t0) t0 = ts;
+            var k = Math.min(1, (ts - t0) / ms), d = k * total, j = 0;
+            while (j < lens.length - 1 && d > lens[j]) { d -= lens[j]; j++; }
+            var p = lerp(points[j], points[j + 1], lens[j] ? Math.min(1, d / lens[j]) : 1);
+            dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+            if (k < 1) requestAnimationFrame(step);
+            else { dot.remove(); if (done) done(); }
+        }
+        requestAnimationFrame(step);
+    }
+    var real = OFFICES.filter(function (o) { return !o.ghost; });
+    var tick = 0;
+    function sendLead() {
+        if (document.hidden || !document.getElementById('v-hub').classList.contains('on')) return;
+        var s = srcPts[tick % srcPts.length];
+        var target = current === 'corp' ? real[(tick * 3) % real.length] : real.find(function (o) { return o.name === current; });
+        tick++;
+        var hubPt = { x: HX, y: HY };
+        travel([{ x: s.x + 78, y: s.y }, LJ, hubPt, { x: target.x, y: target.y }], '#0d9ddb', 2100, function () {
+            target.g.classList.add('hit');
+            setTimeout(function () { target.g.classList.remove('hit'); }, 500);
+            if (tick % 2 === 0) {
+                setTimeout(function () {
+                    var out = outPts[(tick / 2) % outPts.length];
+                    travel([{ x: target.x, y: target.y }, hubPt, { x: HX + 96, y: HY }, RJ, { x: out.x - 78, y: out.y }], '#78be21', 1900);
+                    setTimeout(function () {
+                        hubSub.style.fill = '#78be21';
+                        setTimeout(function () { hubSub.style.fill = ''; }, 500);
+                    }, 600);
+                }, 300);
+            }
+        });
+    }
+    setInterval(sendLead, 1500);
+    sendLead();
+
+    /* change once */
+    var pushBtn = document.getElementById('push'), rel = document.getElementById('release'), pushing = false;
+    function pushChange() {
+        if (pushing) return;
+        show('hub');
+        pushing = true; pushBtn.disabled = true;
+        OFFICES.forEach(function (o) { o.chk.classList.remove('on'); o.g.classList.remove('done'); });
+        rel.innerHTML = 'Tested in a sandbox. Deploying <b>Release 1.4</b> from the hub\u2026';
+        ring.classList.remove('go'); void ring.getBoundingClientRect(); ring.classList.add('go');
+        OFFICES.forEach(function (o, i) {
+            setTimeout(function () { o.chk.classList.add('on'); o.g.classList.add('done'); }, 500 + i * 130);
+        });
+        setTimeout(function () {
+            rel.innerHTML = '<b>Live in every office.</b> "How did you hear about us?" is now on every lead, in every office, on the next page load.';
+            pushBtn.disabled = false; pushBtn.textContent = 'Push it again';
+            pushing = false;
+        }, 500 + OFFICES.length * 130 + 300);
+        setTimeout(function () { OFFICES.forEach(function (o) { o.chk.classList.remove('on'); o.g.classList.remove('done'); }); }, 9000);
+    }
+    pushBtn.addEventListener('click', pushChange);
+
+    /* ---------- 2. data model ---------- */
+    var NODES = {
+        clead: { ic: '&#128229;', t: 'Client lead', sf: 'Lead (Client record type)', p: 'Every client inquiry lands here first, from any source. It is checked against existing customers and other leads before it routes by zip.', f: ['Company', 'Contact, email, phone', 'Address and zip', 'Facility type, sq ft', 'Frequency wanted', 'Source and campaign', 'Received and first-call times', 'Lead score and why'], rel: ['zip', 'office', 'account'], req: ['DATA-03', 'DATA-06', 'LEAD-04'] },
+        account: { ic: '&#127970;', t: 'Company & site', sf: 'Account + Contacts', p: 'The business and its service location. The same account carries its whole history, from first inquiry through years of service.', f: ['Company and location', 'Site contacts', 'Facility type, sq ft', 'Franchise office', 'Customer status', 'Customer since'], rel: ['clead', 'opp', 'customer', 'office'], req: ['DATA-03', 'SF-07'] },
+        opp: { ic: '&#128203;', t: 'Bid', sf: 'Opportunity (Client Cleaning)', p: 'The bid the office works. The rep prices it the way they always have. Corporate sees the monthly price, frequency and close date.', f: ['Stage', 'Monthly price', 'Frequency and scope', 'Site walk notes', 'Close date', 'Proposal sent date', 'Next step'], rel: ['account', 'close', 'offer'], req: ['SF-04', 'SF-05', 'SF-11'] },
+        close: { ic: '&#9997;', t: 'Agreement & handoff', sf: 'Opportunity close checklist', p: 'Contract signed means Closed Won. Then the office picks a CBO, does the walkthrough, and gets the Account Acceptance Agreement before service starts.', f: ['Contract signed date', 'CBO selected', 'Walkthrough date', 'Account Acceptance Agreement', 'Service start date'], rel: ['opp', 'offer', 'customer'], req: ['SF-06', 'ATTR-02'] },
+        customer: { ic: '&#11088;', t: 'Active customer', sf: 'Account (Current Customer)', p: 'Once service starts, the account becomes an active customer with its monthly value and assigned CBO.', f: ['Start date', 'Monthly value', 'Assigned CBO', 'Service schedule'], rel: ['account', 'close', 'service', 'cbo'], req: ['SF-07', 'SF-08'] },
+        service: { ic: '&#129529;', t: 'Service & quality', sf: 'Case + Opportunity', p: 'Service requests, one-time specials and quality issues stay on the customer\u2019s record. A special request becomes a new deal for the office.', f: ['Request type', 'Due by', 'Resolution', 'Linked special-service deal'], rel: ['customer', 'office'], req: ['SF-08', 'AI-06'] },
+        office: { ic: '&#127962;', t: 'Franchise office', sf: 'Account (Franchise Office)', p: 'Every lead, deal, client and CBO belongs to one office. That is how each office sees only its own records while corporate sees all of them.', f: ['Region and states', 'Hours and time zone', 'Response-time target', 'Client demand vs CBO capacity'], rel: ['zip', 'users', 'clead', 'cblead', 'account', 'cbo'], req: ['DATA-01', 'SF-10'] },
+        zip: { ic: '&#128205;', t: 'Territory zips', sf: 'Territory Zip', p: 'Corporate owns the zip-to-office map. A lead from a zip with no office goes to a corporate queue instead of being guessed.', f: ['Zip code', 'City and state', 'Franchise office'], rel: ['office', 'clead', 'cblead'], req: ['DATA-07', 'SF-09', 'CBO-RT-04'] },
+        users: { ic: '&#128101;', t: 'People & roles', sf: 'Users, roles, permission sets', p: 'Roles decide what each person sees: corporate sees the network, an office owner sees their office, a rep sees their own work.', f: ['Corporate executive', 'Corporate marketing', 'Office owner', 'Sales manager and reps', 'Franchise sales'], rel: ['office', 'activity'], req: ['DATA-01', 'CMP-08'] },
+        activity: { ic: '&#128222;', t: 'Activity & history', sf: 'Tasks, events, field history', p: 'Calls, emails and tasks on every record, plus a log of who changed a stage, owner or price and when.', f: ['Calls and emails', 'Tasks and meetings', 'Stage and owner changes', 'Gate overrides with a reason'], rel: ['users', 'clead', 'opp', 'cbopp'], req: ['DATA-10', 'SF-13', 'BR-03'] },
+        cblead: { ic: '&#128229;', t: 'CBO candidate', sf: 'Lead (CBO record type)', p: 'Someone interested in owning a franchise. A different record type, pipeline and nurture from client leads, so the two never mix.', f: ['Name and contact', 'Market and zip', 'Investment range', 'Time commitment', 'Experience', 'Source'], rel: ['zip', 'office', 'cbopp'], req: ['DATA-04', 'CBO-RT-01'] },
+        cbopp: { ic: '&#128196;', t: 'Franchise deal', sf: 'Opportunity (CBO Franchise)', p: 'The franchise sale: interview, disclosure, the FTC waiting period, then closing. It can\u2019t close until the checklist, funds and training date are in.', f: ['FDD delivered date', 'Earliest sign date', 'Signature checklist', 'Funds received', 'Training date'], rel: ['cblead', 'cbo', 'activity'], req: ['BR-01', 'BR-07', 'CBO-RT-09'] },
+        cbo: { ic: '&#129529;', t: 'CBO business', sf: 'Account (CBO Business)', p: 'The independent cleaning business after the sale. History from the franchise deal stays attached.', f: ['Status', 'Crew size', 'Certifications', 'Active clients', 'Monthly book'], rel: ['cbopp', 'offer', 'customer', 'office'], req: ['BR-08', 'CBO-RT-09'] },
+        offer: { ic: '&#129309;', t: 'Work offers', sf: 'CBO Work Offer', p: 'When a client signs, the office offers the account to matched CBOs. Each CBO decides to accept or decline. It\u2019s their business.', f: ['Client deal', 'CBO', 'Match score and reason', 'Monthly value', 'Accepted or declined'], rel: ['opp', 'close', 'cbo'], req: ['SF-06'] }
+    };
+    var model = document.getElementById('model'), detail = document.getElementById('detail');
+    var nodeEls = model.querySelectorAll('.node');
+    function selectNode(key) {
+        var n = NODES[key];
+        model.classList.add('focus');
+        nodeEls.forEach(function (e) {
+            e.classList.toggle('sel', e.dataset.n === key);
+            e.classList.toggle('rel', n.rel.indexOf(e.dataset.n) >= 0);
+        });
+        detail.innerHTML =
+            '<div class="t"><div class="ic">' + n.ic + '</div><div><b>' + n.t + '</b><small>In Salesforce: ' + n.sf + '</small></div></div>' +
+            '<p>' + n.p + '</p>' +
+            '<h2 style="margin-top:14px">What it holds</h2><div class="chips">' + n.f.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('') + '</div>' +
+            '<dl class="who"><dt>Corporate</dt><dd>Sees every office</dd><dt>An office</dt><dd>Sees its own</dd></dl>' +
+            '<h2 style="margin-top:14px">Your requirements</h2><div class="chips">' + n.req.map(function (x) { return '<span class="chip req">' + x + '</span>'; }).join('') + '</div>';
+    }
+    function clearNode() {
+        model.classList.remove('focus');
+        nodeEls.forEach(function (e) { e.classList.remove('sel', 'rel'); });
+        detail.innerHTML = '<h2>One shared data model</h2><p class="hint" style="font-size:13px;line-height:1.5;margin:0">Separate records for leads, companies, sites, bids, customers and CBO candidates, all in one place. Click any box to see what it holds and how it connects.</p>' +
+            '<div class="chips" style="margin-top:12px"><span class="chip req">DATA-03</span><span class="chip req">DATA-04</span><span class="chip req">DATA-01</span></div>';
+    }
+    nodeEls.forEach(function (e) {
+        e.addEventListener('click', function (ev) { ev.stopPropagation(); if (e.classList.contains('sel')) clearNode(); else selectNode(e.dataset.n); });
+    });
+    document.getElementById('v-model').addEventListener('click', function (ev) { if (!ev.target.closest('.node') && !ev.target.closest('.side')) clearNode(); });
+    clearNode();
+
+    /* ---------- 3. funnel ---------- */
+    var EVENTS = {
+        1: { s: [1, 2], h: 'Received', d: 'A timestamped, deduplicated lead routed to the right office.', src: [['auto', 'Routed time is stamped the moment the zip match sends it to an office']] },
+        2: { s: [2], h: 'Contacted', d: 'The first time a person reaches the lead.', src: [['auto', 'First call or email logged stamps the first-response time and speed to lead']] },
+        3: { s: [3, 4], h: 'Assessment booked', d: 'The site walk is on the calendar.', src: [['rep', 'Converting the lead creates the deal at 1st Appointment Scheduled']] },
+        4: { s: [4], h: 'Assessment held', d: 'The site walk happened and the scope is captured.', src: [['rep', 'Site walk notes, by voice or typing, move the deal to Site Visit Complete']] },
+        5: { s: [5], h: 'Proposal sent', d: 'Value and service lines are on the record.', src: [['auto', 'Presented date stamps itself when the stage moves'], ['int', 'Could also come from the e-signature tool when the proposal is sent']] },
+        6: { s: [6, 7], h: 'Won or lost', d: 'Win: start date, monthly billing, service lines. Loss: a reason from a fixed list.', src: [['rep', 'Rep marks Closed Won with start date and monthly price, or Lost with a reason'], ['int', 'Signed agreement from e-signature and first invoice from billing can set this automatically']] }
+    };
+    var stageEls = document.querySelectorAll('#stages .stg'), evEls = document.querySelectorAll('#events .ev');
+    var capture = document.getElementById('capture'), mapsvg = document.getElementById('mapsvg'), selEv = null;
+    function center(elm, box) { var r = elm.getBoundingClientRect(); return r.left - box.left + r.width / 2; }
+    function drawMap() {
+        var box = document.getElementById('maparrows').getBoundingClientRect();
+        if (!box.width) return;
+        mapsvg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+        mapsvg.innerHTML = '';
+        Object.keys(EVENTS).forEach(function (k) {
+            EVENTS[k].s.forEach(function (s) {
+                var x1 = center(stageEls[s - 1], box), x2 = center(evEls[k - 1], box);
+                var p = el('path', { d: 'M' + x1 + ' 0 C ' + x1 + ' ' + (box.height / 2) + ', ' + x2 + ' ' + (box.height / 2) + ', ' + x2 + ' ' + box.height, 'data-e': k }, mapsvg);
+                if (selEv === k) p.classList.add('on');
+            });
+        });
+    }
+    function selectEvent(k) {
+        selEv = k;
+        var e = EVENTS[k];
+        document.getElementById('stages').classList.add('focus');
+        document.getElementById('events').classList.add('focus');
+        document.getElementById('maparrows').classList.add('focus');
+        stageEls.forEach(function (s, i) { s.classList.toggle('on', e.s.indexOf(i + 1) >= 0); });
+        evEls.forEach(function (b) { b.classList.toggle('on', b.dataset.e === k); });
+        mapsvg.querySelectorAll('path').forEach(function (p) { p.classList.toggle('on', p.dataset.e === k); });
+        var label = { auto: 'Automatic', rep: 'Rep, one step', int: 'Integration' };
+        capture.innerHTML = '<h2>Outcome ' + k + ' of 6</h2><b style="font-size:17px;color:var(--jp-navy)">' + e.h + '</b><p style="margin:6px 0 4px">' + e.d + '</p>' +
+            '<h2 style="margin-top:14px">How it gets captured</h2>' +
+            e.src.map(function (s) { return '<div class="src"><span class="badge ' + s[0] + '">' + label[s[0]] + '</span><span>' + s[1] + '</span></div>'; }).join('');
+    }
+    function clearEvent() {
+        selEv = null;
+        ['stages', 'events', 'maparrows'].forEach(function (id) { document.getElementById(id).classList.remove('focus'); });
+        stageEls.forEach(function (s) { s.classList.remove('on'); });
+        evEls.forEach(function (b) { b.classList.remove('on'); });
+        mapsvg.querySelectorAll('path').forEach(function (p) { p.classList.remove('on'); });
+        capture.innerHTML = '<h2>Same six outcomes, every office</h2><p style="margin:0">Offices keep the stages they work every day. Each stage rolls up to one of the six outcomes, so corporate compares every office, and every agency, the same way.</p>' +
+            '<div class="src"><span class="badge auto">Automatic</span><span>Stamped by the system</span></div>' +
+            '<div class="src"><span class="badge rep">Rep, one step</span><span>Part of the work the rep already does</span></div>' +
+            '<div class="src"><span class="badge int">Integration</span><span>From e-signature or billing (not shown today)</span></div>' +
+            '<div class="chips" style="margin-top:12px"><span class="chip req">ATTR-01</span><span class="chip req">SF-01</span><span class="chip req">BR-01</span></div>';
+    }
+    evEls.forEach(function (b) { b.addEventListener('click', function () { if (selEv === b.dataset.e) clearEvent(); else selectEvent(b.dataset.e); }); });
+    window.addEventListener('resize', drawMap);
+    clearEvent();
+
+    var h = location.hash.replace('#', '').split('-');
+    if (h[0] === 'model') { show('model'); if (h[1]) selectNode(h[1]); }
+    if (h[0] === 'funnel') { show('funnel'); if (h[1]) selectEvent(h[1]); }
+    if (h[0] === 'office' && h[1]) setAs(decodeURIComponent(h[1]));
+    if (h[0] === 'push') pushChange();
+})();
+</script>
+</body>
+</html>

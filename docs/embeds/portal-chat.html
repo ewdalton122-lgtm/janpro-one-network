@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAN-PRO Client Portal - Bayshore Pediatrics (demo mockup)</title>
+<style>
+    :root {
+        --jp-navy: #001e60;
+        --jp-navy-deep: #001040;
+        --jp-royal: #003da5;
+        --jp-sky: #0d9ddb;
+        --jp-green: #78be21;
+        --jp-green-dark: #1a6e00;
+        --jp-charcoal: #222222;
+        --jp-muted: #5a6275;
+        --jp-gray: #c8cdd8;
+        --jp-line: #e6e9f0;
+        --jp-bg: #f7f8fb;
+        --jp-font: "Salesforce Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--jp-font); color: var(--jp-charcoal); background: var(--jp-bg); }
+    button { font-family: inherit; }
+
+    /* header */
+    .top { background: var(--jp-navy); color: #fff; display: flex; align-items: center; gap: 24px; padding: 0 32px; height: 64px; position: sticky; top: 0; z-index: 20; }
+    .top img { height: 34px; filter: brightness(0) invert(1); cursor: pointer; }
+    .top nav { display: flex; gap: 6px; font-size: 14px; margin-left: 16px; height: 100%; }
+    .top nav a { color: rgba(255,255,255,.78); text-decoration: none; padding: 0 12px; display: flex; align-items: center; border-bottom: 3px solid transparent; cursor: pointer; position: relative; }
+    .top nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .top nav a.on { color: #fff; border-bottom-color: var(--jp-green); }
+    .top nav .dot { position: absolute; top: 14px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #e0552f; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+    .top .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; position: relative; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--jp-sky); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; }
+    .menu { position: absolute; right: 0; top: 46px; background: #fff; color: var(--jp-charcoal); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); width: 240px; padding: 6px; display: none; }
+    .menu.show { display: block; }
+    .menu div { padding: 9px 12px; border-radius: 8px; font-size: 13px; }
+    .menu div:hover { background: #f1f4fa; }
+    .menu .h { color: var(--jp-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+    .menu .h:hover { background: none; }
+
+    .hero { background: linear-gradient(120deg, var(--jp-royal), var(--jp-navy)); color: #fff; padding: 26px 32px 70px; }
+    .hero h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
+    .hero p { margin: 0; opacity: .82; font-size: 14px; }
+
+    .wrap { max-width: 1280px; margin: -48px auto 40px; padding: 0 32px; display: grid; grid-template-columns: 1fr 420px; gap: 24px; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,30,96,.08); padding: 20px 22px; }
+    .card h2 { margin: 0; font-size: 15px; color: var(--jp-navy); text-transform: uppercase; letter-spacing: .04em; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+    .link { color: var(--jp-royal); font-size: 13px; font-weight: 600; cursor: pointer; background: none; border: 0; padding: 0; }
+    .link:hover { text-decoration: underline; }
+    .view { display: none; flex-direction: column; gap: 20px; }
+    .view.on { display: flex; animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,30,96,.08); padding: 16px 18px; cursor: pointer; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
+    .stat:hover { border-color: #cfe0f7; transform: translateY(-1px); }
+    .stat .k { font-size: 12px; color: var(--jp-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .stat .v { font-size: 24px; font-weight: 700; color: var(--jp-navy); margin-top: 4px; }
+    .stat .s { font-size: 12px; color: var(--jp-green-dark); margin-top: 2px; }
+    .stat .s.warn { color: #a1281a; }
+
+    .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .action { background: #fff; border: 1px solid var(--jp-line); border-radius: 12px; padding: 14px; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; color: var(--jp-navy); transition: background .15s, border-color .15s; }
+    .action:hover { background: #f3f7ff; border-color: #cfe0f7; }
+    .action .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .action small { display: block; font-weight: 400; color: var(--jp-muted); font-size: 12px; margin-top: 2px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 11px; color: var(--jp-muted); text-transform: uppercase; letter-spacing: .05em; padding: 0 8px 8px; border-bottom: 1px solid var(--jp-line); }
+    td { padding: 12px 8px; border-bottom: 1px solid #f0f2f6; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover td { background: #f6f9ff; }
+    tr:last-child td { border-bottom: 0; }
+    td.r, th.r { text-align: right; }
+    td .sub { display: block; font-size: 12px; color: var(--jp-muted); margin-top: 2px; }
+    .chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .chip.done { background: #e9f6dc; color: var(--jp-green-dark); }
+    .chip.open { background: #e3f3fb; color: #06628b; }
+    .chip.hot { background: #fde8e6; color: #a1281a; }
+    .chip.due { background: #fff3d6; color: #8a5a00; }
+    tr.new td { animation: flash 2.4s ease; }
+    @keyframes flash { 0% { background: #fff6cf; } 100% { background: transparent; } }
+
+    .filters { display: flex; gap: 6px; }
+    .filters button { border: 1px solid var(--jp-line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--jp-muted); cursor: pointer; }
+    .filters button.on { background: var(--jp-navy); border-color: var(--jp-navy); color: #fff; }
+    .btn { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn.primary { background: var(--jp-green); color: #fff; }
+    .btn.primary:hover { background: #69a81c; }
+    .btn.blue { background: var(--jp-royal); color: #fff; }
+    .btn.ghost { background: #fff; color: var(--jp-navy); border: 1px solid var(--jp-gray); }
+    .btn:disabled { opacity: .5; cursor: default; }
+
+    /* schedule */
+    .week-nav { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--jp-muted); }
+    .week-nav button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--jp-line); background: #fff; cursor: pointer; font-size: 15px; color: var(--jp-navy); }
+    .schedule { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .day { border: 1px solid var(--jp-line); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 12px; color: var(--jp-muted); min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .day b { display: block; font-size: 18px; color: var(--jp-navy); }
+    .day.has { border-color: var(--jp-green); background: #f5fbee; cursor: pointer; color: var(--jp-charcoal); }
+    .day.has:hover { box-shadow: 0 0 0 3px rgba(120,190,33,.25); }
+    .day.today { outline: 2px solid var(--jp-royal); outline-offset: 2px; }
+    .day.extra { border-color: var(--jp-sky); background: #eef8fd; cursor: pointer; }
+    .day.skipped { background: #f4f5f8; border-style: dashed; border-color: var(--jp-gray); }
+    .day .mini { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; margin-top: auto; }
+    .mini.ok { background: #e9f6dc; color: var(--jp-green-dark); }
+    .mini.up { background: #e3f3fb; color: #06628b; }
+    .mini.bad { background: #fde8e6; color: #a1281a; }
+    .legend { display: flex; gap: 16px; font-size: 12px; color: var(--jp-muted); margin-top: 12px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+    .team { display: flex; gap: 14px; align-items: center; }
+    .team .pic { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--jp-green), #4c9a13); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .team b { display: block; color: var(--jp-navy); }
+    .team span { font-size: 13px; color: var(--jp-muted); }
+    .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; font-size: 14px; margin-top: 14px; }
+    .kv dt { color: var(--jp-muted); }
+    .kv dd { margin: 0; }
+
+    .balance { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .balance .amt { font-size: 30px; font-weight: 800; color: var(--jp-navy); }
+
+    /* chat */
+    .chat { display: flex; flex-direction: column; height: calc(100vh - 100px); min-height: 620px; padding: 0; overflow: hidden; position: sticky; top: 80px; }
+    .chat-head { background: var(--jp-navy); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+    .bot { width: 36px; height: 36px; border-radius: 50%; background: var(--jp-green); display: grid; place-items: center; font-weight: 700; }
+    .chat-head .t { font-weight: 600; font-size: 15px; }
+    .chat-head .st { font-size: 12px; opacity: .8; }
+    .chat-head .st::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--jp-green); margin-right: 6px; }
+    .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #f4f6fa; }
+    .m { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; animation: pop .25s ease; }
+    .m.me { align-self: flex-end; background: var(--jp-royal); color: #fff; border-bottom-right-radius: 4px; }
+    .m.ai { align-self: flex-start; background: #fff; border: 1px solid #e3e7ef; border-bottom-left-radius: 4px; }
+    .m .sys { margin-top: 8px; border-top: 1px dashed #d5dae5; padding-top: 8px; font-size: 12px; color: #3c4559; }
+    .m .sys b { color: var(--jp-navy); }
+    .m .go { margin-top: 8px; display: inline-block; font-size: 12px; font-weight: 700; color: var(--jp-royal); cursor: pointer; }
+    .m .go:hover { text-decoration: underline; }
+    .quote { margin-top: 8px; background: #f5fbee; border: 1px solid #cfe8b1; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .quote .r { display: flex; justify-content: space-between; gap: 16px; margin: 3px 0; }
+    .quote .r b { text-align: right; }
+    .typing { align-self: flex-start; background: #fff; border: 1px solid #e3e7ef; border-radius: 14px; padding: 12px 14px; display: flex; gap: 4px; }
+    .typing i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; animation: blink 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .suggest { display: flex; gap: 6px; padding: 10px 14px 0; flex-wrap: wrap; background: #fff; }
+    .suggest button { border: 1px solid var(--jp-sky); color: #06628b; background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 12.5px; cursor: pointer; }
+    .suggest button:hover { background: #e3f3fb; }
+    .suggest button.next { background: var(--jp-sky); color: #fff; border-color: var(--jp-sky); }
+    .compose { display: flex; gap: 8px; padding: 12px 14px 14px; background: #fff; }
+    .compose input { flex: 1; border: 1px solid var(--jp-gray); border-radius: 999px; padding: 10px 14px; font-size: 14px; font-family: inherit; }
+    .compose button { background: var(--jp-green); color: #fff; border: 0; border-radius: 999px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+
+    /* modal */
+    .scrim { position: fixed; inset: 0; background: rgba(0,16,64,.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
+    .scrim.show { display: flex; animation: fade .2s ease; }
+    .modal { background: #fff; border-radius: 16px; width: 560px; max-width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+    .modal-head { padding: 18px 22px; border-bottom: 1px solid var(--jp-line); display: flex; align-items: flex-start; gap: 12px; }
+    .modal-head h3 { margin: 0; font-size: 18px; color: var(--jp-navy); flex: 1; }
+    .modal-head .sub { font-size: 13px; color: var(--jp-muted); margin-top: 4px; font-weight: 400; }
+    .x { border: 0; background: #f1f3f8; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--jp-muted); flex-shrink: 0; }
+    .modal-body { padding: 18px 22px; font-size: 14px; }
+    .modal-foot { padding: 14px 22px 18px; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--jp-line); }
+    .timeline { list-style: none; margin: 4px 0 0; padding: 0; }
+    .timeline li { position: relative; padding: 0 0 16px 28px; font-size: 14px; }
+    .timeline li::before { content: ""; position: absolute; left: 6px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--jp-gray); }
+    .timeline li::after { content: ""; position: absolute; left: 11px; top: 18px; bottom: 0; width: 2px; background: var(--jp-line); }
+    .timeline li:last-child::after { display: none; }
+    .timeline li.done::before { background: var(--jp-green); }
+    .timeline li.now::before { background: var(--jp-sky); box-shadow: 0 0 0 4px rgba(13,157,219,.2); }
+    .timeline small { display: block; color: var(--jp-muted); font-size: 12px; }
+    .lines { width: 100%; font-size: 14px; }
+    .lines td { cursor: default; padding: 9px 0; }
+    .lines tr:hover td { background: none; }
+    .lines .tot td { font-weight: 800; color: var(--jp-navy); border-top: 2px solid var(--jp-line); }
+    label.f { display: block; font-size: 12px; font-weight: 700; color: var(--jp-muted); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+    label.f:first-child { margin-top: 0; }
+    .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .types button { border: 1px solid var(--jp-line); background: #fff; border-radius: 10px; padding: 10px 8px; font-size: 13px; cursor: pointer; text-align: left; }
+    .types button.on { border-color: var(--jp-royal); background: #eef3ff; color: var(--jp-navy); font-weight: 700; }
+    .modal select, .modal textarea, .modal input[type=text] { width: 100%; border: 1px solid var(--jp-gray); border-radius: 10px; padding: 9px 11px; font-size: 14px; font-family: inherit; }
+    .modal textarea { min-height: 70px; resize: vertical; }
+    .note { background: #f4f7fc; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #3c4559; margin-top: 14px; }
+    .paid-stamp { text-align: center; padding: 10px 0 4px; }
+    .paid-stamp .big { width: 56px; height: 56px; border-radius: 50%; background: var(--jp-green); color: #fff; font-size: 30px; display: grid; place-items: center; margin: 0 auto 8px; }
+
+    /* toast */
+    .toast { position: fixed; top: 80px; left: 50%; transform: translate(-50%, -20px); background: var(--jp-navy); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; transition: all .3s; z-index: 60; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* presenter panel: what happened in Salesforce */
+    .under { position: fixed; left: 24px; bottom: 24px; width: 360px; background: #0b1530; color: #e8ecf6; border-radius: 12px; padding: 14px 16px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: none; z-index: 40; max-height: 50vh; overflow-y: auto; }
+    .under.show { display: block; }
+    .under h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--jp-green); }
+    .under .ev { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.08); animation: pop .3s ease; }
+    .under .ev:first-of-type { border-top: 0; }
+    .under .ev small { display: block; color: #9fb0d6; }
+    .under .empty { color: #9fb0d6; font-size: 12px; }
+    .still *, .still *::before { animation: none !important; transition: none !important; }
+    .hint { position: fixed; left: 32px; bottom: 6px; font-size: 11px; color: #8a92a6; z-index: 30; }
+
+    @media (max-width: 1100px) {
+        .wrap { grid-template-columns: 1fr; }
+        .chat { position: static; height: 620px; }
+        .stats, .actions { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+</head>
+<body>
+
+<header class="top">
+    <img src="../assets/brand/jp-logo-bluegreen.png" alt="JAN-PRO" data-nav="home">
+    <nav id="nav">
+        <a data-nav="home" class="on">Home</a>
+        <a data-nav="requests">Service Requests<span class="dot" id="navReqDot">1</span></a>
+        <a data-nav="schedule">Schedule</a>
+        <a data-nav="invoices">Invoices<span class="dot" id="navInvDot">1</span></a>
+    </nav>
+    <div class="who" id="who">
+        <span>Monica Hayes &middot; Bayshore Pediatrics</span><div class="avatar">MH</div>
+        <div class="menu" id="menu">
+            <div class="h">Signed in as</div>
+            <div><b>Monica Hayes</b><br><span style="color:#5a6275">Practice Manager &middot; Bayshore Pediatrics</span></div>
+            <div data-nav="schedule">Your cleaning team</div>
+            <div data-nav="invoices">Billing &amp; payments</div>
+            <div onclick="toast('Notification settings are part of the full build')">Notification settings</div>
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <h1 id="heroTitle">Good morning, Monica</h1>
+    <p id="heroSub">Bayshore Pediatrics &middot; 2810 W Bayshore Blvd, Tampa &middot; Served by JAN-PRO of Tampa Bay</p>
+</section>
+
+<main class="wrap">
+    <div class="left">
+
+        <!-- HOME -->
+        <section class="view on" id="v-home">
+            <div class="stats">
+                <div class="stat" data-nav="schedule"><div class="k">Cleans this month</div><div class="v" id="statCleans">7 of 7</div><div class="s" id="statCleansNote">All completed on schedule</div></div>
+                <div class="stat" data-nav="schedule"><div class="k">Last inspection</div><div class="v">96%</div><div class="s">Medmetrics healthcare standard</div></div>
+                <div class="stat" data-nav="requests"><div class="k">Open requests</div><div class="v" id="openCount">1</div><div class="s" id="openNote">Tile &amp; grout being scheduled</div></div>
+                <div class="stat" data-nav="invoices"><div class="k">Balance due</div><div class="v" id="statBalance">$2,650</div><div class="s warn" id="statBalanceNote">December invoice &middot; due Dec 31</div></div>
+            </div>
+
+            <div class="actions">
+                <button class="action" data-act="issue"><span class="ic" style="background:#fde8e6">&#9888;</span><span>Report an issue<small>Something missed last night</small></span></button>
+                <button class="action" data-act="new"><span class="ic" style="background:#e9f6dc">&#10010;</span><span>Request a service<small>Floors, carpet, windows...</small></span></button>
+                <button class="action" data-nav="schedule"><span class="ic" style="background:#e3f3fb">&#128197;</span><span>Change my schedule<small>Skip or add a clean</small></span></button>
+                <button class="action" data-act="pay"><span class="ic" style="background:#fff3d6">$</span><span>Pay my invoice<small>December &middot; $2,650</small></span></button>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><h2>This week</h2><button class="link" data-nav="schedule">Full schedule &rsaquo;</button></div>
+                <div class="schedule" id="homeWeek"></div>
+            </div>
+
+            <div class="grid2">
+                <div class="card">
+                    <div class="card-head"><h2>Recent requests</h2><button class="link" data-nav="requests">All requests &rsaquo;</button></div>
+                    <table><tbody id="homeReqs"></tbody></table>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h2>Your cleaning team</h2></div>
+                    <div class="team">
+                        <div class="pic">HC</div>
+                        <div><b>Hannah Cho</b><span>JAN-PRO franchise owner &middot; Medmetrics certified<br>Cleaning Bayshore Pediatrics since April 2026</span></div>
+                    </div>
+                    <dl class="kv">
+                        <dt>Your office</dt><dd>JAN-PRO of Tampa Bay</dd>
+                        <dt>Service</dt><dd>Mon, Wed, Fri evenings</dd>
+                        <dt>Standard</dt><dd>Medmetrics healthcare</dd>
+                    </dl>
+                    <div style="margin-top:14px;display:flex;gap:8px">
+                        <button class="btn ghost" onclick="ask('Can you leave a note for my cleaning crew?')">Message the crew</button>
+                        <button class="btn ghost" onclick="toast('Calling JAN-PRO of Tampa Bay...')">Call the office</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REQUESTS -->
+        <section class="view" id="v-requests">
+            <div class="card">
+                <div class="card-head">
+                    <h2>Service requests</h2>
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <div class="filters" id="reqFilters">
+                            <button data-f="all" class="on">All</button><button data-f="open">Open</button><button data-f="done">Completed</button>
+                        </div>
+                        <button class="btn primary" data-act="new">+ New request</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Request</th><th>Opened</th><th class="r">Price</th><th>Status</th></tr></thead>
+                    <tbody id="reqs"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SCHEDULE -->
+        <section class="view" id="v-schedule">
+            <div class="card">
+                <div class="card-head">
+                    <h2>Cleaning schedule</h2>
+                    <div class="week-nav"><button id="wkPrev">&lsaquo;</button><span id="wkLabel"></span><button id="wkNext">&rsaquo;</button></div>
+                </div>
+                <div class="schedule" id="week"></div>
+                <div class="legend">
+                    <span><i style="background:#e9f6dc"></i>Regular clean</span>
+                    <span><i style="background:#e3f3fb"></i>Extra service</span>
+                    <span><i style="background:#f4f5f8;border:1px dashed #c8cdd8"></i>Skipped</span>
+                    <span style="margin-left:auto">Click a day for details</span>
+                </div>
+            </div>
+            <div class="grid2">
+                <div class="card">
+                    <div class="card-head"><h2>Your cleaning team</h2></div>
+                    <div class="team">
+                        <div class="pic">HC</div>
+                        <div><b>Hannah Cho</b><span>JAN-PRO franchise owner &middot; team of 6<br>Medmetrics/Healthcare certified</span></div>
+                    </div>
+                    <dl class="kv">
+                        <dt>Service window</dt><dd>6:30 PM - 10:00 PM</dd>
+                        <dt>Days</dt><dd>Monday, Wednesday, Friday</dd>
+                        <dt>Fridays</dt><dd>Plus high dusting</dd>
+                    </dl>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h2>Recent inspections</h2></div>
+                    <table>
+                        <tbody>
+                            <tr onclick="openInspection('Dec 11', 96)"><td>Dec 11 &middot; Medmetrics<span class="sub">Office quality inspection</span></td><td class="r"><span class="chip done">96%</span></td></tr>
+                            <tr onclick="openInspection('Nov 13', 98)"><td>Nov 13 &middot; Medmetrics<span class="sub">Office quality inspection</span></td><td class="r"><span class="chip done">98%</span></td></tr>
+                            <tr onclick="openInspection('Oct 16', 95)"><td>Oct 16 &middot; Medmetrics<span class="sub">Office quality inspection</span></td><td class="r"><span class="chip done">95%</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- INVOICES -->
+        <section class="view" id="v-invoices">
+            <div class="card">
+                <div class="balance">
+                    <div><div class="k" style="font-size:12px;color:#5a6275;text-transform:uppercase;letter-spacing:.05em">Balance due</div><div class="amt" id="balAmt">$2,650.00</div><div style="font-size:13px;color:#5a6275" id="balNote">December invoice &middot; due Dec 31 &middot; AutoPay off</div></div>
+                    <div style="display:flex;gap:8px"><button class="btn ghost" onclick="toast('AutoPay setup is part of the full build')">Set up AutoPay</button><button class="btn primary" id="payBtn" data-act="pay">Pay $2,650</button></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2>Invoices</h2><span style="font-size:12px;color:#5a6275">From JAN-PRO of Tampa Bay</span></div>
+                <table>
+                    <thead><tr><th>Invoice</th><th>Date</th><th class="r">Amount</th><th>Status</th></tr></thead>
+                    <tbody id="invs"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <aside class="card chat">
+        <div class="chat-head">
+            <div class="bot">JP</div>
+            <div><div class="t">JAN-PRO Assistant</div><div class="st">Online &middot; connected to your account</div></div>
+        </div>
+        <div class="msgs" id="msgs">
+            <div class="m ai">Hi Monica! I can report an issue with last night's clean, quote an extra service, check your schedule or answer a billing question. What can I help with?</div>
+        </div>
+        <div class="suggest" id="suggest"></div>
+        <div class="compose">
+            <input id="box" placeholder="Type a message..." autocomplete="off">
+            <button id="send">Send</button>
+        </div>
+    </aside>
+</main>
+
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<div class="under" id="under"><h3>Meanwhile in Salesforce</h3><div id="events"><div class="empty">Nothing yet. Report an issue or request a service.</div></div></div>
+<div class="hint">Demo mockup &middot; click anything &middot; &rarr; plays the next scripted message &middot; U shows the Salesforce panel &middot; R restarts</div>
+
+<script>
+// ---------------------------------------------------------------- data
+const SERVICES = [
+    ["Missed or quality issue", "&#9888;"], ["Floor stripping & waxing", ""], ["Carpet cleaning", ""],
+    ["Tile & grout", ""], ["Window cleaning", ""], ["High dusting", ""], ["Something else", ""]
+];
+let requests = [
+    { id: "r4", title: "Deep clean tile and grout in the four patient restrooms", type: "Tile & grout", opened: "Dec 11", price: "$1,180",
+      status: "open", label: "Scheduling", detail: "Four patient restrooms, one-time, before Dec 22.",
+      timeline: [["Request received", "Dec 11", "done"], ["Quote approved: $1,180", "Dec 15", "done"], ["Matching a Medmetrics-certified crew", "In progress", "now"], ["Scheduled", "", ""], ["Completed", "", ""]] },
+    { id: "r3", title: "High dusting of vents and light fixtures in exam rooms", type: "High dusting", opened: "Nov 15", price: "$260",
+      status: "done", label: "Completed", detail: "All six exam rooms and the hallway.",
+      timeline: [["Request received", "Nov 15", "done"], ["Quote approved: $260", "Nov 17", "done"], ["Scheduled", "Nov 19", "done"], ["Completed by Hannah Cho's team", "Nov 19", "done"]] },
+    { id: "r2", title: "Interior and exterior windows, both floors", type: "Window cleaning", opened: "Sep 30", price: "$380",
+      status: "done", label: "Completed", detail: "Both floors, inside and out.",
+      timeline: [["Request received", "Sep 30", "done"], ["Quote approved: $380", "Oct 1", "done"], ["Scheduled", "Oct 5", "done"], ["Completed", "Oct 5", "done"]] },
+    { id: "r1", title: "Steam clean the waiting room carpet before flu season", type: "Carpet cleaning", opened: "Jul 17", price: "$420",
+      status: "done", label: "Completed", detail: "Waiting room and play area.",
+      timeline: [["Request received", "Jul 17", "done"], ["Quote approved: $420", "Jul 18", "done"], ["Scheduled", "Jul 22", "done"], ["Completed", "Jul 22", "done"]] }
+];
+let invoices = [
+    { no: "INV-TB-1226", month: "December 2026", date: "Dec 1", lines: [["Regular cleaning, December (Mon/Wed/Fri)", 2650]], status: "due" },
+    { no: "INV-TB-1126", month: "November 2026", date: "Nov 1", lines: [["Regular cleaning, November", 2650], ["High dusting, exam rooms (Nov 19)", 260]], status: "paid", paid: "Nov 14" },
+    { no: "INV-TB-1026", month: "October 2026", date: "Oct 1", lines: [["Regular cleaning, October", 2650], ["Window cleaning, both floors (Oct 5)", 380]], status: "paid", paid: "Oct 12" },
+    { no: "INV-TB-0926", month: "September 2026", date: "Sep 1", lines: [["Regular cleaning, September", 2650]], status: "paid", paid: "Sep 10" },
+    { no: "INV-TB-0826", month: "August 2026", date: "Aug 1", lines: [["Regular cleaning, August", 2650]], status: "paid", paid: "Aug 11" },
+    { no: "INV-TB-0726", month: "July 2026", date: "Jul 1", lines: [["Regular cleaning, July", 2650], ["Carpet steam cleaning, waiting room (Jul 22)", 420]], status: "paid", paid: "Jul 9" }
+];
+// The demo runs as the morning of Thu Dec 17, 2026. Regular cleans are Mon/Wed/Fri evenings.
+const TODAY = new Date(2026, 11, 17);
+const skipped = new Set();
+const issues = {};
+const extras = {};
+let weekStart = new Date(2026, 11, 14);
+let reqFilter = "all";
+
+// ---------------------------------------------------------------- helpers
+const $ = id => document.getElementById(id);
+function el(tag, cls, html) { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; }
+function money(n) { return "$" + n.toLocaleString("en-US"); }
+function key(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function fmt(d, opts) { return d.toLocaleDateString("en-US", opts || { month: "short", day: "numeric" }); }
+function isClean(d) { return [1, 3, 5].includes(d.getDay()); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+let eventCount = 0;
+function addEvent(e) {
+    if (!e) return;
+    if (!eventCount++) $("events").innerHTML = "";
+    $("events").appendChild(el("div", "ev", e[0] + "<small>" + e[1] + "</small>"));
+}
+
+// ---------------------------------------------------------------- navigation
+const HERO = {
+    home: ["Good morning, Monica", "Bayshore Pediatrics \u00b7 2810 W Bayshore Blvd, Tampa \u00b7 Served by JAN-PRO of Tampa Bay"],
+    requests: ["Service requests", "Report an issue or ask for extra services. Your office sees it the moment you submit."],
+    schedule: ["Your schedule", "Regular cleans Monday, Wednesday and Friday evenings \u00b7 Hannah Cho's team"],
+    invoices: ["Invoices & payments", "Billed monthly by JAN-PRO of Tampa Bay \u00b7 extra services are billed after they're completed"]
+};
+function go(v) {
+    document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === v));
+    $("heroTitle").textContent = HERO[v][0];
+    $("heroSub").textContent = HERO[v][1];
+    $("menu").classList.remove("show");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    refreshSuggest();
+    try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (err) { /* file:// in some browsers */ }
+}
+document.addEventListener("click", e => {
+    const n = e.target.closest("[data-nav]");
+    if (n) { e.preventDefault(); go(n.dataset.nav); return; }
+    const a = e.target.closest("[data-act]");
+    if (a) {
+        if (a.dataset.act === "new") openNewRequest();
+        if (a.dataset.act === "issue") openNewRequest("Missed or quality issue");
+        if (a.dataset.act === "pay") openInvoice(invoices.find(i => i.status === "due") || invoices[0]);
+    }
+});
+$("who").addEventListener("click", e => { if (!e.target.closest("[data-nav]")) $("menu").classList.toggle("show"); });
+
+// ---------------------------------------------------------------- requests
+function chipFor(r) { return r.status === "done" ? "done" : r.status === "hot" ? "hot" : "open"; }
+function reqRow(r, compact) {
+    const tr = el("tr", r.fresh ? "new" : "");
+    tr.innerHTML = compact
+        ? `<td>${r.title}<span class="sub">${r.opened}</span></td><td class="r"><span class="chip ${chipFor(r)}">${r.label}</span></td>`
+        : `<td>${r.title}<span class="sub">${r.type}</span></td><td>${r.opened}</td><td class="r">${r.price || "&mdash;"}</td><td><span class="chip ${chipFor(r)}">${r.label}</span></td>`;
+    tr.onclick = () => openRequest(r);
+    return tr;
+}
+function renderRequests() {
+    const list = requests.filter(r => reqFilter === "all" || (reqFilter === "done" ? r.status === "done" : r.status !== "done"));
+    $("reqs").innerHTML = "";
+    list.forEach(r => $("reqs").appendChild(reqRow(r)));
+    $("homeReqs").innerHTML = "";
+    requests.slice(0, 4).forEach(r => $("homeReqs").appendChild(reqRow(r, true)));
+    const open = requests.filter(r => r.status !== "done").length;
+    $("openCount").textContent = open;
+    $("navReqDot").textContent = open;
+    $("navReqDot").style.display = open ? "grid" : "none";
+    requests.forEach(r => delete r.fresh);
+}
+document.querySelectorAll("#reqFilters button").forEach(b => b.onclick = () => {
+    reqFilter = b.dataset.f;
+    document.querySelectorAll("#reqFilters button").forEach(x => x.classList.toggle("on", x === b));
+    renderRequests();
+});
+function addRequest(r) {
+    r.id = "r" + Date.now();
+    r.fresh = true;
+    requests.unshift(r);
+    renderRequests();
+    $("openNote").textContent = "Your office has been notified";
+}
+function openRequest(r) {
+    modal(`
+        <div class="modal-head"><h3>${r.title}<div class="sub">${r.type} &middot; opened ${r.opened}${r.price ? " &middot; " + r.price : ""}</div></h3><button class="x" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body">
+            <span class="chip ${chipFor(r)}">${r.label}</span>
+            <p style="margin:12px 0 16px;color:#3c4559">${r.detail || ""}</p>
+            <ul class="timeline">${(r.timeline || []).map(t => `<li class="${t[2]}">${t[0]}<small>${t[1] || "&nbsp;"}</small></li>`).join("")}</ul>
+            ${r.status !== "done" ? `<div class="note">Your JAN-PRO of Tampa Bay office sees this request and every update in real time.</div>` : ""}
+        </div>
+        <div class="modal-foot">
+            ${r.status === "done" ? `<button class="btn ghost" onclick="closeModal();openNewRequest('${r.type}')">Book this again</button>` : ""}
+            <button class="btn blue" onclick="closeModal();ask('What is the status of my ${r.type.toLowerCase()} request?')">Ask about this</button>
+        </div>`);
+}
+let newType = null;
+function openNewRequest(type) {
+    newType = type || null;
+    modal(`
+        <div class="modal-head"><h3>New service request<div class="sub">Goes straight to JAN-PRO of Tampa Bay</div></h3><button class="x" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body">
+            <label class="f">What do you need?</label>
+            <div class="types" id="types">${SERVICES.map(s => `<button data-t="${s[0]}" class="${s[0] === newType ? "on" : ""}">${s[0]}</button>`).join("")}</div>
+            <label class="f">Where?</label>
+            <input type="text" id="nrWhere" placeholder="e.g. Exam rooms 3 and 4, lobby and hallway">
+            <label class="f">When works best?</label>
+            <select id="nrWhen"><option>As soon as possible</option><option>Before we open tomorrow</option><option>A weekday evening</option><option>A Saturday</option><option>A Sunday</option></select>
+            <label class="f">Anything else?</label>
+            <textarea id="nrNotes" placeholder="Details for your office and cleaning team"></textarea>
+        </div>
+        <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn primary" id="nrSubmit" ${newType ? "" : "disabled"}>Submit request</button></div>`);
+    document.querySelectorAll("#types button").forEach(b => b.onclick = () => {
+        newType = b.dataset.t;
+        document.querySelectorAll("#types button").forEach(x => x.classList.toggle("on", x === b));
+        $("nrSubmit").disabled = false;
+    });
+    $("nrSubmit").onclick = submitNewRequest;
+}
+function submitNewRequest() {
+    const where = $("nrWhere").value.trim();
+    const when = $("nrWhen").value;
+    const notes = $("nrNotes").value.trim();
+    const issue = newType === "Missed or quality issue";
+    const title = issue ? (where ? `${where} not cleaned properly` : "Issue with last night's clean")
+                        : `${newType}${where ? " - " + where : ""}`;
+    addRequest({
+        title, type: newType, opened: "Today", status: issue ? "hot" : "open",
+        label: issue ? "Being resolved" : "Quote coming",
+        detail: [notes, "Preferred: " + when].filter(Boolean).join(" \u00b7 "),
+        timeline: issue
+            ? [["Reported", "Today", "done"], ["Sent to JAN-PRO of Tampa Bay, high priority", "Today", "done"], ["Crew returns to make it right", "Before you open", "now"], ["Resolved", "", ""]]
+            : [["Request received", "Today", "done"], ["Office reviewing and pricing", "Usually same day", "now"], ["Quote approved", "", ""], ["Scheduled", "", ""], ["Completed", "", ""]]
+    });
+    if (issue) {
+        addEvent(["Miss Clean case created", "Origin Web, priority High, linked to Bayshore Pediatrics and the Tampa Bay office"]);
+        markIssue(addDays(TODAY, -1));
+    } else {
+        addEvent(["Special Service Request case created", "Requested service: " + newType]);
+        setTimeout(() => addEvent(["Opportunity opened automatically", `Bayshore Pediatrics - ${newType}, stage 1st Appointment Scheduled, in the Tampa Bay pipeline`]), 700);
+    }
+    closeModal();
+    go("requests");
+    toast(issue ? "Issue reported. Your office is on it." : "Request sent. Your office will follow up with a quote.");
+    botSay(issue ? "I see you just reported an issue from the portal. Your Tampa Bay office has it at high priority. I'll update you here as soon as the crew is on the way."
+                 : `Got your ${newType.toLowerCase()} request. Your office usually prices these the same day, and the quote will show up under Service Requests.`);
+}
+
+// ---------------------------------------------------------------- schedule
+function dayInfo(d) {
+    const k = key(d);
+    const past = d < TODAY;
+    if (extras[k]) return { cls: "extra", label: extras[k], mini: ["up", "Extra"] };
+    if (!isClean(d)) return null;
+    if (skipped.has(k)) return { cls: "skipped", label: "Skipped", mini: ["bad", "Skipped"] };
+    if (issues[k]) return { cls: "has", label: "Evening", mini: ["bad", "Issue reported"] };
+    if (past) return { cls: "has", label: "Evening", mini: ["ok", "Completed"] };
+    return { cls: "has", label: d.getDay() === 5 ? "Evening + high dust" : "Evening", mini: ["up", "Scheduled"] };
+}
+function renderWeek(target, start, days) {
+    const box = $(target);
+    box.innerHTML = "";
+    for (let i = 0; i < days; i++) {
+        const d = addDays(start, i);
+        const info = dayInfo(d);
+        const c = el("div", "day" + (info ? " " + info.cls : "") + (key(d) === key(TODAY) ? " today" : ""));
+        c.innerHTML = `${fmt(d, { weekday: "short" })}<b>${d.getDate()}</b>${info ? info.label : "&mdash;"}${info ? `<span class="mini ${info.mini[0]}">${info.mini[1]}</span>` : ""}`;
+        if (info) c.onclick = () => openDay(d);
+        box.appendChild(c);
+    }
+}
+function renderSchedule() {
+    renderWeek("homeWeek", new Date(2026, 11, 14), 7);
+    renderWeek("week", weekStart, 7);
+    $("wkLabel").textContent = fmt(weekStart) + " - " + fmt(addDays(weekStart, 6));
+    let done = 0, total = 0;
+    for (let d = new Date(2026, 11, 1); d < TODAY; d = addDays(d, 1)) {
+        if (isClean(d) && !skipped.has(key(d))) { total++; if (!issues[key(d)]) done++; }
+    }
+    $("statCleans").textContent = done + " of " + total;
+    $("statCleansNote").textContent = done === total ? "All completed on schedule" : "1 issue reported, being fixed";
+    $("statCleansNote").className = "s" + (done === total ? "" : " warn");
+}
+$("wkPrev").onclick = () => { weekStart = addDays(weekStart, -7); renderSchedule(); };
+$("wkNext").onclick = () => { weekStart = addDays(weekStart, 7); renderSchedule(); };
+function markIssue(d) { issues[key(d)] = true; renderSchedule(); }
+function openDay(d) {
+    const k = key(d), past = d < TODAY, info = dayInfo(d);
+    const title = fmt(d, { weekday: "long", month: "long", day: "numeric" });
+    let body, foot;
+    if (extras[k]) {
+        body = `<p>${extras[k]} is booked for this day. Your office will confirm the crew and arrival time.</p>`;
+        foot = `<button class="btn ghost" onclick="closeModal()">Close</button>`;
+    } else if (skipped.has(k)) {
+        body = `<p>This clean is skipped. You won't be charged for it.</p>`;
+        foot = `<button class="btn primary" onclick="unskip('${k}')">Restore this clean</button>`;
+    } else if (past) {
+        const bad = issues[k];
+        body = `
+            <dl class="kv" style="margin-top:0">
+                <dt>Crew</dt><dd>Hannah Cho's team</dd>
+                <dt>Checked in</dt><dd>6:34 PM</dd>
+                <dt>Checked out</dt><dd>9:41 PM</dd>
+                <dt>Checklist</dt><dd>${bad ? "Issue reported: exam rooms 3 and 4" : "Medmetrics checklist, all items complete"}</dd>
+            </dl>
+            ${bad ? `<div class="note">Your office has the issue at high priority and the crew is returning before you open.</div>` : ""}`;
+        foot = bad ? `<button class="btn ghost" onclick="closeModal()">Close</button>`
+                   : `<button class="btn ghost" onclick="closeModal();openNewRequest('Missed or quality issue')">Report a problem</button><button class="btn blue" onclick="closeModal();toast('Thanks! Hannah\\'s team will see your feedback.')">Looks great</button>`;
+    } else {
+        body = `
+            <dl class="kv" style="margin-top:0">
+                <dt>Crew</dt><dd>Hannah Cho's team</dd>
+                <dt>Window</dt><dd>6:30 PM - 10:00 PM</dd>
+                <dt>Scope</dt><dd>${d.getDay() === 5 ? "Regular Medmetrics clean plus high dusting" : "Regular Medmetrics clean"}</dd>
+            </dl>
+            <label class="f" style="margin-top:16px">Note for the crew</label>
+            <textarea id="crewNote" placeholder="e.g. Exam room 2 has a new floor finish, please use the neutral cleaner"></textarea>`;
+        foot = `<button class="btn ghost" onclick="skipDay('${k}')">Skip this clean</button><button class="btn blue" onclick="saveNote()">Save note</button>`;
+    }
+    modal(`<div class="modal-head"><h3>${title}<div class="sub">${info ? info.mini[1] : ""}</div></h3><button class="x" onclick="closeModal()">&times;</button></div>
+           <div class="modal-body">${body}</div><div class="modal-foot">${foot}</div>`);
+}
+function skipDay(k) { skipped.add(k); renderSchedule(); closeModal(); toast("Clean skipped. Your office and crew have been notified."); }
+function unskip(k) { skipped.delete(k); renderSchedule(); closeModal(); toast("Clean restored."); }
+function saveNote() { const v = $("crewNote").value.trim(); closeModal(); toast(v ? "Note saved. The crew will see it on their checklist." : "No note added."); }
+function openInspection(date, score) {
+    modal(`<div class="modal-head"><h3>Quality inspection &middot; ${date}<div class="sub">Medmetrics healthcare standard &middot; JAN-PRO of Tampa Bay</div></h3><button class="x" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body">
+            <div style="font-size:34px;font-weight:800;color:var(--jp-navy)">${score}%</div>
+            <table class="lines" style="margin-top:8px">
+                <tr><td>Exam rooms and high-touch surfaces</td><td class="r"><span class="chip done">Pass</span></td></tr>
+                <tr><td>Restrooms</td><td class="r"><span class="chip done">Pass</span></td></tr>
+                <tr><td>Waiting room and reception</td><td class="r"><span class="chip done">Pass</span></td></tr>
+                <tr><td>Floors</td><td class="r"><span class="chip ${score < 97 ? "due" : "done"}">${score < 97 ? "Minor note" : "Pass"}</span></td></tr>
+                <tr><td>Color-coded cloths per room</td><td class="r"><span class="chip done">Pass</span></td></tr>
+            </table>
+            ${score < 97 ? `<div class="note">Note: scuffing on the lobby and hallway VCT. A strip and wax would restore the finish.</div>` : ""}
+        </div>
+        <div class="modal-foot">${score < 97 ? `<button class="btn primary" onclick="closeModal();ask('Can we get a quote to strip and wax the lobby and hallway floors?')">Get a floor quote</button>` : ""}<button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+}
+
+// ---------------------------------------------------------------- invoices
+function total(inv) { return inv.lines.reduce((s, l) => s + l[1], 0); }
+function renderInvoices() {
+    $("invs").innerHTML = "";
+    invoices.forEach(inv => {
+        const tr = el("tr");
+        tr.innerHTML = `<td>${inv.month}<span class="sub">${inv.no}</span></td><td>${inv.date}</td><td class="r">${money(total(inv))}</td><td><span class="chip ${inv.status === "paid" ? "done" : "due"}">${inv.status === "paid" ? "Paid " + inv.paid : "Due Dec 31"}</span></td>`;
+        tr.onclick = () => openInvoice(inv);
+        $("invs").appendChild(tr);
+    });
+    const due = invoices.filter(i => i.status === "due").reduce((s, i) => s + total(i), 0);
+    $("balAmt").textContent = money(due) + ".00";
+    $("statBalance").textContent = money(due);
+    $("navInvDot").style.display = due ? "grid" : "none";
+    if (!due) {
+        $("balNote").textContent = "All paid up. Thank you!";
+        $("statBalanceNote").textContent = "All paid up";
+        $("statBalanceNote").className = "s";
+        $("payBtn").disabled = true;
+        $("payBtn").textContent = "Paid";
+    }
+}
+function openInvoice(inv) {
+    const due = inv.status === "due";
+    modal(`<div class="modal-head"><h3>${inv.month}<div class="sub">${inv.no} &middot; issued ${inv.date} &middot; JAN-PRO of Tampa Bay</div></h3><button class="x" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body" id="invBody">
+            <table class="lines">
+                ${inv.lines.map(l => `<tr><td>${l[0]}</td><td class="r">${money(l[1])}.00</td></tr>`).join("")}
+                <tr class="tot"><td>Total</td><td class="r">${money(total(inv))}.00</td></tr>
+            </table>
+            ${due ? `<div class="note">The tile &amp; grout deep clean ($1,180) will be billed after it's completed.</div>` : `<div class="note">Paid ${inv.paid} by ACH. Thank you!</div>`}
+        </div>
+        <div class="modal-foot">
+            <button class="btn ghost" onclick="closeModal();ask('I have a question about my ${inv.month} invoice')">Question about this bill</button>
+            ${due ? `<button class="btn primary" id="payNow">Pay ${money(total(inv))}</button>` : `<button class="btn ghost" onclick="toast('Downloading ${inv.no}.pdf')">Download PDF</button>`}
+        </div>`);
+    if (due) $("payNow").onclick = () => {
+        $("payNow").disabled = true;
+        $("payNow").textContent = "Processing...";
+        setTimeout(() => {
+            inv.status = "paid"; inv.paid = "Dec 17";
+            renderInvoices();
+            $("invBody").innerHTML = `<div class="paid-stamp"><div class="big">&#10003;</div><b style="font-size:18px;color:var(--jp-navy)">Payment received</b><p style="color:#5a6275;margin:6px 0 0">${money(total(inv))}.00 from the account ending 4417. A receipt is on its way to your email.</p></div>`;
+            $("payNow").replaceWith(Object.assign(el("button", "btn blue", "Done"), { onclick: closeModal }));
+        }, 1100);
+    };
+}
+
+// ---------------------------------------------------------------- modal
+function modal(html) { $("modal").innerHTML = html; $("scrim").classList.add("show"); }
+function closeModal() { $("scrim").classList.remove("show"); }
+$("scrim").addEventListener("click", e => { if (e.target === $("scrim")) closeModal(); });
+
+// ---------------------------------------------------------------- chat
+// The three scripted beats for the run of show (press the right arrow, or click the highlighted suggestion).
+const script = [
+    {
+        me: "Exam rooms 3 and 4 weren't cleaned last night. Trash is still full and the exam tables weren't wiped. We open at 7:30.",
+        ai: "I'm sorry about that, Monica. I've logged a missed clean for exam rooms 3 and 4 at high priority and sent it to your JAN-PRO of Tampa Bay office so they can make it right before you open.",
+        sys: "<b>Case created:</b> Miss Clean &middot; High priority &middot; routed to Tampa Bay office",
+        event: ["Miss Clean case created", "Origin Chat, priority High, linked to Bayshore Pediatrics and the Tampa Bay office"],
+        row: { title: "Exam rooms 3 and 4 not cleaned last night", type: "Missed or quality issue", opened: "Today", status: "hot", label: "Being resolved",
+               detail: "Trash still full, exam tables not wiped. Clinic opens at 7:30.",
+               timeline: [["Reported in chat", "Today", "done"], ["Sent to JAN-PRO of Tampa Bay, high priority", "Today", "done"], ["Crew returns to make it right", "Before 7:30 AM", "now"], ["Resolved", "", ""]] },
+        after: () => markIssue(addDays(TODAY, -1)),
+        link: ["See it in Service Requests", "requests"]
+    },
+    {
+        me: "Thanks. While I have you, the lobby and hallway floors look dull and scuffed. Can we get a quote to strip and wax them?",
+        ai: "Absolutely. Based on your last site walk, the lobby and main hallway are about 1,800 sq ft of VCT. Here's a ballpark, and your office will confirm after a quick look:",
+        quote: [["Floor stripping & waxing", "~1,800 sq ft"], ["Estimated price", "$650 - $780"], ["When", "A weekend, so clinic hours aren't affected"]],
+        sys: "<b>Service request created:</b> Floor Stripping &amp; Waxing &middot; your office will follow up with a firm quote",
+        event: ["Special Service Request case created", "Requested service: Floor Stripping & Waxing"],
+        event2: ["Opportunity opened automatically", "Bayshore Pediatrics - Floor Stripping & Waxing, stage 1st Appointment Scheduled, in the Tampa Bay pipeline"],
+        row: { title: "Strip and wax the lobby and hallway floors", type: "Floor stripping & waxing", opened: "Today", price: "$650 - $780", status: "open", label: "Quote coming",
+               detail: "About 1,800 sq ft of VCT in the lobby and main hallway. Ballpark $650 - $780; your office confirms after a quick look.",
+               timeline: [["Requested in chat", "Today", "done"], ["Office confirms the firm quote", "Usually same day", "now"], ["Quote approved", "", ""], ["Scheduled", "", ""], ["Completed", "", ""]] }
+    },
+    {
+        me: "Perfect, a Saturday works best.",
+        ai: "Noted: Saturday preferred. You'll get a confirmation here and by email once your office sets the date. Anything else?",
+        sys: "<b>Request updated:</b> preferred day Saturday",
+        event: ["Preference added to the request", "Visible to the office on the case and the opportunity"],
+        after: () => {
+            const r = requests.find(x => x.type === "Floor stripping & waxing");
+            if (r) r.detail += " Preferred day: Saturday.";
+            extras[key(new Date(2026, 11, 19))] = "Floor strip & wax (tentative)";
+            renderSchedule();
+        },
+        link: ["View your schedule", "schedule"]
+    }
+];
+let step = 0;
+let busy = false;
+
+const msgs = $("msgs"), suggest = $("suggest"), box = $("box");
+function scroll() { msgs.scrollTop = msgs.scrollHeight; }
+
+function respond(meText, build) {
+    if (busy) return;
+    busy = true;
+    box.value = "";
+    msgs.appendChild(el("div", "m me", meText));
+    scroll();
+    const typing = el("div", "typing", "<i></i><i></i><i></i>");
+    setTimeout(() => { msgs.appendChild(typing); scroll(); }, 350);
+    setTimeout(() => {
+        typing.remove();
+        build();
+        scroll();
+        busy = false;
+        refreshSuggest();
+    }, 1500);
+}
+function botSay(html, sys, link) {
+    let h = html;
+    if (sys) h += `<div class="sys">${sys}</div>`;
+    const m = el("div", "m ai", h);
+    if (link) { const g = el("span", "go", link[0] + " &rsaquo;"); g.onclick = () => go(link[1]); m.appendChild(g); }
+    msgs.appendChild(m);
+    scroll();
+}
+function playScripted(i, meText) {
+    const s = script[i];
+    respond(meText || s.me, () => {
+        let html = s.ai;
+        if (s.quote) html += `<div class="quote">${s.quote.map(q => `<div class="r"><span>${q[0]}</span><b>${q[1]}</b></div>`).join("")}</div>`;
+        botSay(html, s.sys, s.link);
+        addEvent(s.event);
+        if (s.event2) setTimeout(() => addEvent(s.event2), 700);
+        if (s.row) addRequest({ ...s.row });
+        if (s.after) s.after();
+        step = Math.max(step, i + 1);
+    });
+}
+function advance() { if (step < script.length) playScripted(step); }
+
+function nextClean() {
+    for (let d = new Date(TODAY); ; d = addDays(d, 1)) if (isClean(d) && !skipped.has(key(d))) return d;
+}
+const INTENTS = [
+    { test: /(weren'?t|not|wasn'?t|never) (been )?clean|missed|skipped my|dirty|trash|not wiped/i, run: t => playScripted(0, t) },
+    { test: /strip|wax|floor|dull|scuff/i, run: t => playScripted(1, t) },
+    { test: /saturday|weekend|sunday/i, run: t => step >= 2 ? playScripted(2, t) : respond(t, () => botSay("Weekends work well for floor and carpet work since the clinic is closed. Which service are you thinking about?")) },
+    { test: /tile|grout/i, run: t => respond(t, () => botSay("Your tile &amp; grout deep clean ($1,180) is approved. Your office is matching a Medmetrics-certified crew now, and it'll be done before Dec 22. You'll get the date here.", null, ["Open the request", "requests"])) },
+    { test: /status|update on|where are we/i, run: t => respond(t, () => { const open = requests.filter(r => r.status !== "done"); botSay(`You have ${open.length} open request${open.length === 1 ? "" : "s"}: ${open.map(r => r.title.toLowerCase()).join("; ")}.`, null, ["See all requests", "requests"]); }) },
+    { test: /schedule|next clean|when.*(clean|coming)|tonight|tomorrow/i, run: t => respond(t, () => { const d = nextClean(); botSay(`Your next clean is ${fmt(d, { weekday: "long", month: "short", day: "numeric" })}, 6:30 to 10 PM, with Hannah Cho's team. You can skip or add a clean from your schedule.`, null, ["Open my schedule", "schedule"]); }) },
+    { test: /skip|cancel|holiday|closed on|christmas/i, run: t => respond(t, () => botSay("Sure. Pick the day on your schedule and tap Skip this clean. Skipped cleans aren't billed. Want me to skip Friday, Dec 25 for the holiday?", null, ["Open my schedule", "schedule"])) },
+    { test: /invoice|bill|pay|charge|balance/i, run: t => respond(t, () => { const due = invoices.find(i => i.status === "due"); botSay(due ? `Your December invoice is ${money(total(due))} for regular cleaning, due Dec 31. Extra services are billed after they're completed, so the tile &amp; grout will be on January's.` : "You're all paid up. Thank you! Extra services are billed after they're completed.", null, ["Open invoices", "invoices"]); }) },
+    { test: /note|crew|tell (the|my) clean/i, run: t => respond(t, () => botSay("Happy to. What should the crew know? I'll add it to tonight's checklist so they see it when they check in.")) },
+    { test: /quote|price|cost|carpet|window|dust|extra|service/i, run: t => respond(t, () => botSay("I can get that quoted. Your office prices extra services from your site walk, usually the same day. You can also pick the service in a quick form.", null, ["Request a service", "requests"])) },
+    { test: /thank|great|perfect|awesome/i, run: t => respond(t, () => botSay("You're welcome, Monica! Anything else I can help with?")) }
+];
+function handle(text) {
+    const t = text.trim();
+    if (!t) { advance(); return; }
+    const hit = INTENTS.find(i => i.test.test(t));
+    if (hit) hit.run(t);
+    else respond(t, () => botSay("I can help with that through your office. I've noted it for JAN-PRO of Tampa Bay, and someone will reply here today. Meanwhile, I can report an issue, quote a service, check your schedule or answer a billing question."));
+}
+function ask(text) { handle(text); }
+
+function refreshSuggest() {
+    suggest.innerHTML = "";
+    const chips = [];
+    if (step < script.length) chips.push([script[step].me.length > 44 ? script[step].me.slice(0, 42) + "..." : script[step].me, () => advance(), true]);
+    const view = document.querySelector(".view.on").id.slice(2);
+    const ctx = {
+        home: [["When's my next clean?"], ["Tile & grout status"]],
+        requests: [["Status of my requests"], ["Quote for carpet cleaning"]],
+        schedule: [["Skip a clean for the holiday"], ["Leave a note for the crew"]],
+        invoices: [["Explain my December bill"], ["When will tile & grout be billed?"]]
+    }[view] || [];
+    ctx.forEach(c => chips.push([c[0], () => handle(c[0]), false]));
+    chips.slice(0, 3).forEach(([label, fn, next]) => {
+        const b = el("button", next ? "next" : "", label);
+        b.onclick = fn;
+        suggest.appendChild(b);
+    });
+}
+
+$("send").onclick = () => handle(box.value);
+box.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); handle(box.value); } });
+box.addEventListener("focus", () => { if (!box.value && step < script.length) { box.value = script[step].me; box.select(); } });
+document.addEventListener("keydown", e => {
+    if (e.target.matches && e.target.matches("input, textarea, select")) { if (e.key === "Escape") closeModal(); return; }
+    if (e.key === "Escape") { closeModal(); return; }
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); advance(); }
+    if (e.key.toLowerCase() === "u") $("under").classList.toggle("show");
+    if (e.key.toLowerCase() === "r") { try { history.replaceState(null, "", location.pathname); } catch (err) { /* ignore */ } location.reload(); }
+});
+
+renderRequests();
+renderSchedule();
+renderInvoices();
+go((location.hash || "#home").slice(1) in HERO ? location.hash.slice(1) || "home" : "home");
+// Presenter shortcut: portal-chat.html?after=2 opens with the first N scripted beats already played.
+const after = Number(new URLSearchParams(location.search).get("after") || 0);
+if (after) document.body.classList.add("still");
+for (let i = 0; i < Math.min(after, script.length); i++) {
+    const s = script[i];
+    msgs.appendChild(el("div", "m me", s.me));
+    let html = s.ai;
+    if (s.quote) html += `<div class="quote">${s.quote.map(q => `<div class="r"><span>${q[0]}</span><b>${q[1]}</b></div>`).join("")}</div>`;
+    botSay(html, s.sys, s.link);
+    addEvent(s.event); addEvent(s.event2);
+    if (s.row) addRequest({ ...s.row });
+    if (s.after) s.after();
+    step = i + 1;
+}
+if (after) { $("under").classList.add("show"); refreshSuggest(); }
+</script>
+</body>
+</html>

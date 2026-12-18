@@ -1,0 +1,380 @@
+{
+  "meta": {
+    "title": "JAN-PRO, One Network",
+    "tagline": "Every lead. Every office. Every clean. One platform.",
+    "prepared": "Prepared for JAN-PRO by Salesforce · December 2026 · Illustrative demo data.",
+    "illustrative": "Illustrative demo data",
+    "forward": "Future-state concepts show the direction of the platform and are not Phase 1 scope or a commitment to specific features or dates."
+  },
+  "dock": [
+    { "id": "welcome", "route": "#/", "label": "Welcome", "icon": "home" },
+    { "id": "network", "route": "#/network", "label": "The network", "icon": "network" },
+    { "id": "journey", "route": "#/journey/1", "label": "One lead", "icon": "route" },
+    { "id": "today-tomorrow", "route": "#/today-tomorrow", "label": "Today / Tomorrow", "icon": "squeegee" },
+    { "id": "future", "route": "#/future", "label": "Night shift", "icon": "moon" },
+    { "id": "value", "route": "#/value", "label": "Value", "icon": "gauge" },
+    { "id": "roadmap", "route": "#/roadmap", "label": "The path", "icon": "flag" },
+    { "id": "next", "route": "#/next", "label": "Next step", "icon": "handshake" }
+  ],
+  "lenses": [
+    { "id": "leadership", "label": "Leadership", "blurb": "The growth story: one network, live, on the road to a $1 billion brand.", "order": ["welcome", "network", "future", "value", "roadmap", "journey", "today-tomorrow", "next"], "wheels": ["balance", "beatclock"] },
+    { "id": "it", "label": "IT", "blurb": "One org, one data model, corporate control with office-level visibility.", "order": ["welcome", "network", "journey", "roadmap", "today-tomorrow", "future", "value", "next"], "wheels": ["zip", "leadwork", "askchange"] },
+    { "id": "salesops", "label": "Sales & Ops", "blurb": "A clear day for every rep, guardrails that hold, proposals from the job site.", "order": ["welcome", "journey", "today-tomorrow", "future", "network", "value", "roadmap", "next"], "wheels": ["leadwork", "sitewalk", "cbo"] },
+    { "id": "marketing", "label": "Marketing", "blurb": "Campaign once, personalize locally, see what drives every lead.", "order": ["welcome", "journey", "network", "today-tomorrow", "value", "future", "roadmap", "next"], "wheels": ["agent", "campaign", "zip"] }
+  ],
+  "welcome": {
+    "sweepHint": "Drag across the screen to make it spotless",
+    "sweepButton": "Make it spotless",
+    "kicker": "JAN-PRO® × Salesforce",
+    "title": ["JAN-PRO,", "One Network"],
+    "tagline": "Every lead. Every office. Every clean. One platform.",
+    "intro": "Tomorrow, JAN-PRO runs as one network. One lead, start to finish, on one platform for every office. Here's what we heard, what we showed you, and where it goes next.",
+    "play": "Play the 90-second reel",
+    "start": "Follow one lead",
+    "lensQ": "I'm looking at this as…",
+    "recapChip": "What you saw on Dec 17",
+    "recap": [
+      "A buyer's question on jan-pro.com became a routed, scored lead in about a minute.",
+      "The office worked it with guardrails, captured the site walk by voice and closed it cleanly.",
+      "Corporate watched every office live, and we previewed Phase 2: the client portal and the owner's own app."
+    ],
+    "gallery": "JAN-PRO in its own words",
+    "galleryNote": "Official JAN-PRO videos, played from YouTube."
+  },
+  "videos": [
+    { "id": "1CSS9PPIVT0", "title": "About JAN-PRO Cleaning & Disinfecting" },
+    { "id": "tyS2ES-kNv0", "title": "The Clean You Need, Guaranteed." },
+    { "id": "boZFR8JwJn8", "title": "Client testimonial: SafePath Children's Advocacy Center" },
+    { "id": "XGYI-tMwkbA", "title": "Custom Commercial Cleaning" },
+    { "id": "PtN7oA-p4Og", "title": "Become a JAN-PRO(fessional)" },
+    { "id": "63tS8QP4LkU", "title": "Franchise owner: Entrepreneurship" },
+    { "id": "9HJ-5Gr2jhk", "title": "Franchise owner: Work/Life Balance" },
+    { "id": "9i54aze8C_Y", "title": "Franchise owner: Freedom & Flexibility" },
+    { "id": "oxGZ9RwxyT0", "title": "Franchise owner: Residual Income" },
+    { "id": "xTjBVUG9VoU", "title": "Franchise owner testimonial (Spanish)" }
+  ],
+  "network": {
+    "kicker": "The network",
+    "title": "Today, every office is an island. Tomorrow, it's one network.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "todayNote": "Every office runs its own tools. Leads land in different places, and the month-end spreadsheet reaches HQ weeks late.",
+    "tomorrowNote": "Every lead lands once in one hub, routes to the right office by ZIP, and starts a 1-hour clock. Corporate sees it all, live.",
+    "report": "Month-end report… arriving weeks late",
+    "hub": "One hub",
+    "web": "jan-pro.com",
+    "legend": "Illustrative office locations, U.S. and Canada",
+    "zipTitle": "Route a lead",
+    "zipPlaceholder": "Type a ZIP (try 37203 or 33606)",
+    "zipGo": "Route it",
+    "zipMiss": "That ZIP isn't in a demo territory. In production, every JAN-PRO ZIP routes to exactly one office.",
+    "follow": "Follow one lead",
+    "play": "Play: Beat the Clock"
+  },
+  "beatclock": {
+    "title": "Beat the Clock",
+    "intro": "Twelve leads are about to land. Each one has a 1-hour clock. Get to as many as you can before the ring runs out.",
+    "todayRule": "Today: click each lead to route it by hand. Every lookup takes time, and weekend leads wait for Monday.",
+    "tomorrowRule": "Tomorrow: watch the hub route every lead by ZIP the moment it lands.",
+    "start": "Start today's shift",
+    "lookup": "Looking up the ZIP…",
+    "weekend": "Friday 9:47 PM · office closed",
+    "resultToday": "answered within the hour, routing by hand",
+    "tryTomorrow": "Now wipe to tomorrow",
+    "resultTomorrow": "answered within the hour, routed by ZIP",
+    "close": "That's the difference one hub makes."
+  },
+  "journey": {
+    "kicker": "One lead, start to finish",
+    "watchAll": "Watch the whole journey",
+    "wheel": "Take the wheel",
+    "watch": "Watch this moment",
+    "happening": "What's happening",
+    "matters": "Why it matters to JAN-PRO",
+    "stops": [
+      { "n": 1, "time": "9:47 PM", "title": "AI search to agent", "device": "laptop", "screen": "agent", "happening": "A facilities manager researching multi-location cleaning lands on jan-pro.com. The AI agent answers questions, shows the fitness-center services overview, switches to Spanish, then captures an email and ZIP for a free estimate.", "matters": "Buyers get answers 24/7, in any language. No lead waits until Monday.", "wheel": "agent", "chips": ["Website agent", "Any language", "24/7"] },
+      { "n": 2, "time": "9:48 PM", "title": "Campaign once, scale everywhere", "device": "laptop", "screen": "campaigns", "happening": "A corporate marketer describes a campaign in plain language. The brief, brand standards and the email and SMS sequence are generated. A regional marketer personalizes the approved asset within guardrails.", "matters": "Brand standards from corporate, local flavor from every office, attribution for everyone.", "wheel": "campaign", "chips": ["Plain-language brief", "Brand guardrails", "Attribution"] },
+      { "n": 3, "time": "9:48 PM", "title": "Lead lands, routed by ZIP", "device": "laptop", "screen": "frank", "happening": "Frank Johnson at Marietta Dental Group lands in the Nashville office queue in real time, auto-assigned to the regional rep with an urgent notification and a response clock running.", "matters": "Every lead lands once, in the right office, with a known source.", "wheel": "zip", "chips": ["ZIP routing", "1-hour clock", "Known source"], "hotspots": [ { "x": 47, "y": 64, "label": "New business. Checked against every customer, owner and open lead before anyone dials." }, { "x": 82, "y": 61, "label": "The response clock is visible on every lead and reported by office." }, { "x": 82, "y": 73, "label": "Explainable score: every factor behind the grade is one hover away." } ] },
+      { "n": 4, "time": "8:00 AM", "title": "The day, curated", "device": "laptop", "screen": "home", "happening": "The rep's home page opens on an Agentforce daily brief: respond to the new dental lead, rescue a stalled deal, prep today's site walk. Speed to lead and site-walk tiles sit right below.", "matters": "Simplicity. The system tells every rep what to do next.", "wheel": "brief", "chips": ["Agentforce brief", "Live tiles", "Next best action"], "hotspots": [ { "x": 50, "y": 31, "label": "Written by Agentforce from live office data. Every line cites a real record." }, { "x": 60, "y": 47, "label": "Speed to lead against the SLA, live, not in a month-end report." }, { "x": 60, "y": 80, "label": "Pipeline, lead quality and response trend for this office." } ] },
+      { "n": 5, "time": "8:05 AM", "title": "Work the lead", "device": "laptop", "screen": "lakeview", "happening": "The lead is graded with explainable scoring and checked for duplicates. A second lead is recognized as an existing customer and becomes a cross-sell. The stage can't move to Engaged until a call or email is logged.", "matters": "Guardrails stop skipped steps, and no one reaches out cold to a current customer.", "wheel": "leadwork", "chips": ["Identity check", "Explainable score", "Stage guardrails"], "hotspots": [ { "x": 36, "y": 60, "label": "Existing customer recognized: this is a cross-sell, not new business." }, { "x": 82, "y": 59, "label": "Response clock running against the 60-minute SLA." }, { "x": 30, "y": 24, "label": "Each stage has its own required steps and fields." } ] },
+      { "n": 6, "time": "10:30 AM", "title": "Site walk to proposal", "device": "phone", "screen": "musicrow", "happening": "On the phone, the rep speaks the walk-through: 12,000 square feet, two break rooms, five restrooms, concrete floors, Monday through Friday 5 to 10 PM, weekend windows. The JAN-PRO Field Assistant fills the fields and drafts the proposal.", "matters": "The proposal goes out before the rep leaves the lot. Voice-first for every user, in their language.", "wheel": "sitewalk", "chips": ["Voice to fields", "Proposal draft", "Mobile first"] },
+      { "n": 7, "time": "3:00 PM", "title": "Franchise sales (CBO onboarding)", "device": "laptop", "screen": "moreno", "happening": "A CBO candidate deal runs on an enforced checklist: application, FDD receipt, background check, and the legal decision window counted down to the earliest sign date.", "matters": "Franchise development runs on the same platform, with compliance built in.", "wheel": "cbo", "chips": ["FDD window", "Signing checklist", "Legal rules hold"], "hotspots": [ { "x": 45, "y": 25, "label": "The legal decision window: the earliest sign date is calculated, not remembered." }, { "x": 50, "y": 43, "label": "Every signing-day item tracked and dated." } ] },
+      { "n": 8, "time": "5:00 PM", "title": "Corporate, live", "device": "laptop", "screen": "corp", "happening": "The network view: new clients, lead quality, speed to lead, an office leaderboard, and coverage balance by office and ZIP. One office needs more CBOs, another needs more clients.", "matters": "Corporate sees the business live, not a month later. Franchise coaching gets real data.", "wheel": "balance", "chips": ["Live rollup", "Office leaderboard", "CBO balance"], "hotspots": [ { "x": 22, "y": 14, "label": "Every office rolled up live, with a region filter." }, { "x": 50, "y": 31, "label": "A network brief from Agentforce: where to act first." }, { "x": 60, "y": 52, "label": "Speed to lead, SLA, win rate and offices needing CBOs at a glance." } ] }
+    ]
+  },
+  "wheel": {
+    "done": "Nice. That's one more clean sweep.",
+    "close": "Back to the journey",
+    "agent": {
+      "site": "jan-pro.com",
+      "greet": "Hi! I'm the JAN-PRO assistant. Looking for commercial cleaning?",
+      "chips": [
+        { "q": "Can you cover our gyms across several states?", "a": "Yes. JAN-PRO has locally owned franchise businesses across the U.S. and Canada, so each of your locations gets a certified local owner, with one standard and one point of contact." },
+        { "q": "Why JAN-PRO over hiring our own crew?", "a": "You get a certified owner-operator who is invested in your satisfaction, documented disinfection, tracked inspections and a measurable quality guarantee. You're not managing turnover or training." },
+        { "q": "Show me your services for fitness centers", "a": "Here's a short overview: customized cleaning plans, flexible before- and after-hours schedules, specialized floor care and high-touch disinfection for machine handles, benches and buttons.", "card": true },
+        { "q": "¿Me lo puedes decir en español?", "a": "¡Claro! Desinfectamos las superficies de alto contacto para mantener su gimnasio más seguro, con horarios flexibles y un plan de limpieza a la medida." },
+        { "q": "Book a free estimate", "a": "Happy to help. Please confirm your email and ZIP code so I can route you to the right local office.", "book": true }
+      ],
+      "email": "facilities@fitness-demo.example",
+      "zip": "37203",
+      "booked": "Lead created and routed to the Nashville office",
+      "bookedSub": "Scored, assigned and on a 1-hour clock, in about a minute. Illustrative."
+    },
+    "campaign": {
+      "prompt": "Drive traffic for our spring floor-care offer with a promotion every office can use.",
+      "taglineLabel": "Tagline",
+      "tagline": "Spring into Clean",
+      "generate": "Generate campaign",
+      "brief": [
+        ["Goal", "Book spring floor-care walkthroughs"],
+        ["Audience", "Current clients and engaged prospects, by office"],
+        ["Brand check", "Logo, colors, legal line and registered taglines verified"],
+        ["Channels", "Email, SMS, website agent"]
+      ],
+      "sequence": ["Email: Spring into Clean", "Wait 3 days", "Email variant for non-openers", "SMS reminder", "Notify the office rep"],
+      "regional": "View as the Atlanta hub marketer",
+      "locked": "Brand guardrail: corporate-approved, locked",
+      "pick": "Choose your local image",
+      "cities": ["Atlanta", "Nashville", "Tampa Bay"]
+    },
+    "leadwork": {
+      "title": "Lead · Marietta Dental Group",
+      "path": ["New", "Engaged", "Qualified", "Converted"],
+      "gate": "Log a call, email or text with this lead first. A lead is Engaged only after real contact, and logging it stops the response clock.",
+      "logCall": "Log a call",
+      "callNote": "Spoke with Frank. Walkthrough booked for Thursday at 4 PM. Operatories and exam rooms are the priority.",
+      "save": "Save",
+      "responded": "Responded in 38 min · within SLA",
+      "tabs": ["Stage guardrail", "Score lab", "Identity check"],
+      "scoreNote": "The same nine factors the org uses. Toggle any factor and watch the grade recompute. Each region can tune its own.",
+      "identity": [
+        { "who": "Frank Johnson · Marietta Dental Group", "kind": "new", "title": "New business. No match found.", "body": "Checked against every client account, owner and open lead by email, phone, company and address." },
+        { "who": "Elizabeth Garcia · Lakeview Chiropractic", "kind": "customer", "title": "Existing customer: cross-sell.", "body": "Lakeview is already a client at $366/mo, cleaned by Carlos Jackson CBO. This is a second location, routed as a cross-sell." },
+        { "who": "Priya Patel · Hillsboro Pediatric Dental", "kind": "dupe", "title": "Possible duplicate of a lead from 3 days ago.", "body": "Same phone number as a web lead under a slightly different company name. Merge them so there's one record of truth.", "merge": "Merge into one record" }
+      ]
+    },
+    "brief": {
+      "ask": "What should I do first today?",
+      "answer": [
+        { "t": "Call Marietta Dental Group. Grade A, booked a walkthrough through the website agent last night.", "rec": "Lead · Frank Johnson" },
+        { "t": "Follow up with Cool Springs Auto Plaza. The proposal went out 6 days ago with no follow-up.", "rec": "Opportunity · Stalled" },
+        { "t": "Prepare for today's site walk at Music Row Law Group.", "rec": "Opportunity · 1st Appointment" }
+      ],
+      "cite": "Every line cites a real record."
+    },
+    "sitewalk": {
+      "assistant": "JAN-PRO Field Assistant",
+      "prompt": "Describe the space. Try your own building!",
+      "mic": "Hold to talk",
+      "micOff": "Voice isn't available in this browser, so here's the scripted walk.",
+      "play": "Play the Music Row walk",
+      "script": "12,000 square feet, concrete floors, 5 restrooms, 2 break rooms, Monday through Friday 5 pm to 10 pm, and window cleaning on the weekends.",
+      "fields": ["Square footage", "Floors", "Restrooms", "Break rooms", "Service days", "Service window", "Special services"],
+      "advance": "Stage moved to Site Visit Complete",
+      "price": "Your monthly price",
+      "priceNote": "The price is always the rep's number. Nothing is estimated for you.",
+      "draft": "Draft the proposal",
+      "proposalTitle": "Cleaning proposal",
+      "close": "Present and close",
+      "rep": "Rep",
+      "owner": "Office owner",
+      "repBlock": "Fill in Next Step (what you agreed with the client, and by when) before moving to Follow-Up / Negotiation. An office owner can override this with a reason.",
+      "repNoOverride": "Only an office owner or corporate can override a stage requirement.",
+      "overrideLabel": "Override reason",
+      "overrideReason": "Client signed at the table.",
+      "logged": "Override logged: who, what, when and why."
+    },
+    "cbo": {
+      "title": "Luis & Ana Moreno CBO · Franchise",
+      "window": "FDD decision window",
+      "earliest": "Earliest legal sign date",
+      "day": "Day",
+      "checklist": ["Franchise application", "Signed FDD receipt", "SSA", "Franchise agreement", "Guaranty", "Restricted Party Joinder", "Promissory note or cash", "Independent Business Acknowledgment", "Background check"],
+      "move": "Move to Closing",
+      "legal": "This CBO can't move to Closing before the earliest legal sign date (FDD receipt date + waiting period).",
+      "tryOverride": "Try an override",
+      "noOverride": "Process rules have an override. Legal rules don't.",
+      "ready": "Window passed and checklist complete. Ready to close."
+    },
+    "balance": {
+      "title": "Balance the Network",
+      "intro": "Little Rock has more client demand than CBOs. Tampa Bay has CBOs looking for work. Bring both into the green.",
+      "recruit": "Recruit CBOs in Little Rock",
+      "market": "Shift client marketing to Tampa Bay",
+      "needCbos": "Need more CBOs",
+      "needClients": "Need more clients",
+      "balanced": "Balanced",
+      "win": "Network balanced. That's franchise coaching with real data.",
+      "formula": "Balance index = open client demand ÷ working CBOs ÷ 10, the same math the demo org uses. 50 to 150 is balanced."
+    },
+    "zip": {
+      "title": "Route a lead by ZIP",
+      "routed": "Routed to"
+    }
+  },
+  "todayTomorrow": {
+    "kicker": "Today / Tomorrow",
+    "title": "Here's what we heard. Did we get it right?",
+    "hint": "Drag the squeegee to wipe today into tomorrow",
+    "cards": [
+      { "today": "Results reach corporate weeks after month end, in spreadsheets.", "tomorrowTitle": "See the business live.", "tomorrow": "Every office's leads, speed to lead and closes in one view.", "icon": "chart" },
+      { "today": "Too many appointments come from sources nobody tracks, and leads slip.", "tomorrowTitle": "Route every lead once, fast.", "tomorrow": "One hub, routed by ZIP, a known source and a clock on first contact.", "icon": "route" },
+      { "today": "Most proposals happen on site, and every office bids differently.", "tomorrowTitle": "Send the proposal from the job site.", "tomorrow": "Notes captured by voice and a proposal out before the team leaves the lot.", "icon": "phone" },
+      { "today": "Every office runs its own tools. Past tools were too flexible and too hard to use.", "tomorrowTitle": "One standard, local flexibility.", "tomorrow": "Stage gates, approvals, logged overrides and clean handoffs to operations.", "icon": "shield" }
+    ]
+  },
+  "future": {
+    "kicker": "The future state",
+    "title": "The night shift",
+    "frame": "Phase 1 is sales and marketing. Here's where the same platform goes next.",
+    "scrub": "Drag the moon to move through the night",
+    "scenes": [
+      { "t": "5:00 PM", "h": 17, "title": "The CBO's own app", "body": "Tonight's cleans, the route, check-in and a suggested punch list. It's the owner's business, so they choose what to tick. It's also what franchise prospects see when they evaluate the brand.", "kind": "cbo" },
+      { "t": "7:30 PM", "h": 19.5, "title": "Certified-CBO work offer", "body": "A special job needs a specific certification. The offer goes to the qualified CBOs nearby, and the first to accept wins it.", "kind": "offer" },
+      { "t": "10:00 PM", "h": 22, "title": "Clean complete", "body": "Completed and missed cleans flow from the app, so the monthly activity report becomes a confirmation, not a spreadsheet.", "kind": "complete" },
+      { "t": "7:00 AM", "h": 31, "title": "Client portal + AI agent", "body": "Bayshore Pediatrics asks when the next clean is, skips one for a holiday party, reports a misclean and asks for a strip-and-wax quote, all in one chat. No phone calls.", "kind": "portal" },
+      { "t": "7:02 AM", "h": 31.03, "title": "Misclean, on a 1-hour clock", "body": "The case routes to the right regional ops queue with the 1-hour milestone running.", "kind": "misclean" },
+      { "t": "9:00 AM", "h": 33, "title": "Special service = revenue", "body": "The strip-and-wax request becomes an opportunity in the same pipeline. Service feeds sales.", "kind": "revenue" }
+    ],
+    "offer": {
+      "job": "Bayshore Pediatrics · Tile & Grout",
+      "need": "Needs Medmetrics certification · Tampa Bay",
+      "send": "Send work offer to 3 CBOs",
+      "accept": "Maria accepts",
+      "filled": "Filled by another CBO",
+      "won": "Maria Delgado CBO is the selected CBO",
+      "cbos": [
+        { "name": "Maria Delgado CBO", "score": 92, "why": "Medmetrics certified · seeking work · closest" },
+        { "name": "Andre Wallace CBO", "score": 85, "why": "Medmetrics certified · seeking work" },
+        { "name": "Hannah Cho CBO", "score": 78, "why": "Medmetrics certified · cleans Bayshore today" }
+      ]
+    },
+    "runways": {
+      "title": "Three growth runways",
+      "items": [
+        { "title": "Franchise owner growth", "body": "Every owner gets their own app, a steady flow of work offers and a clear month. Growth for owners is growth for the brand.", "icon": "user" },
+        { "title": "Facility Services", "body": "Special services, day porter and facility work become pipeline the moment a client asks, on the same platform.", "icon": "wrench" },
+        { "title": "National Accounts", "body": "A multi-site client hierarchy: one central agreement, local delivery by every office, one view of the relationship.", "icon": "globe" }
+      ]
+    }
+  },
+  "value": {
+    "kicker": "Value explorer",
+    "title": "What one network is worth. Your numbers, not ours.",
+    "anchor": "$1 billion brand by 2030",
+    "anchorNote": "JAN-PRO's public goal, announced December 2026.",
+    "inputsTitle": "Your inputs",
+    "inputsNote": "Defaults are placeholders. Replace them with your own numbers.",
+    "inputs": [
+      { "id": "offices", "label": "Offices", "min": 10, "max": 200, "step": 5, "value": 100, "fmt": "int" },
+      { "id": "leads", "label": "Monthly leads per office", "min": 5, "max": 100, "step": 1, "value": 20, "fmt": "int" },
+      { "id": "close", "label": "Close rate today", "min": 5, "max": 60, "step": 1, "value": 20, "fmt": "pct" },
+      { "id": "acv", "label": "Average monthly contract value", "min": 300, "max": 5000, "step": 50, "value": 1200, "fmt": "usd" },
+      { "id": "lift", "label": "Close-rate lift from faster response", "min": 0, "max": 40, "step": 1, "value": 10, "fmt": "pct" },
+      { "id": "hours", "label": "Manual reporting hours per office per week", "min": 0, "max": 20, "step": 0.5, "value": 4, "fmt": "num" },
+      { "id": "days", "label": "Days saved per proposal (on-site proposals)", "min": 0, "max": 14, "step": 1, "value": 3, "fmt": "int" }
+    ],
+    "levers": [
+      { "id": "speed", "title": "Faster speed to lead", "sub": "Added annual contract value from more closed deals" },
+      { "id": "hours", "title": "Less manual reporting", "sub": "Hours returned to the network each year" },
+      { "id": "cycle", "title": "Proposals on site", "sub": "Revenue pulled forward each year by a shorter cycle" }
+    ],
+    "illustrative": "Illustrative, to be validated together in the business case session. Not a forecast.",
+    "formulas": "How it's calculated",
+    "formulaText": [
+      "Extra deals per year = offices × monthly leads × 12 × close rate × lift. Added annual contract value = extra deals × monthly contract value × 12.",
+      "Hours returned = offices × reporting hours per week × 52 × 80% (the share automated by live dashboards, an assumption).",
+      "Revenue pulled forward = deals per year × days saved ÷ 30 × monthly contract value."
+    ],
+    "csmTitle": "What Salesforce customers report",
+    "csm": [
+      { "v": "+30%", "l": "sales revenue" },
+      { "v": "+29%", "l": "pipeline" },
+      { "v": "+30%", "l": "productivity" },
+      { "v": "−27%", "l": "cost to acquire" },
+      { "v": "+32%", "l": "marketing ROI" },
+      { "v": "+34%", "l": "lifetime value" }
+    ],
+    "csmFoot": "Salesforce: self-reported customer averages, not a forecast (Customer Success Metrics)."
+  },
+  "roadmap": {
+    "kicker": "The path",
+    "title": "From this week to the February moment, and beyond.",
+    "note": "Dates are targets and proposals, to be shaped together.",
+    "phases": [
+      { "when": "Now → January", "title": "Finish discovery", "body": "Validate priorities, a multi-hour working session together, then Phase 1 scope and partner selection.", "tag": "Target" },
+      { "when": "February", "title": "Announce the path to the network", "body": "JAN-PRO's conference: show regional and franchise owners where the network is headed. Your date, our priority.", "tag": "Your date", "hero": true },
+      { "when": "Phase 1 · first ~90 days", "title": "Sales & marketing foundation", "body": "Lead intake and ZIP routing, one data model and office hierarchy, campaigns and attribution, the sales console and mobile, corporate dashboards.", "tag": "Proposed" },
+      { "when": "Pilot → scale", "title": "Willing offices first", "body": "Start with offices that want to go first, prove it, then roll out across the network.", "tag": "Proposed" },
+      { "when": "Phase 2", "title": "Service and growth runways", "body": "Service, the CBO app, the client portal, and Facility Services and National Accounts workflows.", "tag": "Vision" }
+    ],
+    "ask": {
+      "kicker": "After go-live",
+      "title": "Ask for a change. Watch it happen.",
+      "body": "How JAN-PRO evolves the platform after go-live: describe a change in plain English, review it, test it, and release it to every office at once. Change once, every office gets it.",
+      "presets": [
+        { "q": "Make Medmetrics certification required for healthcare deals", "field": "Medmetrics Certified", "type": "Required checkbox · Healthcare deals" },
+        { "q": "Add Floor Type to the site walk", "field": "Floor Type", "type": "Picklist: Carpet, VCT, Tile, Concrete, Hardwood" },
+        { "q": "Add a Day Porter Hours field for Facility Services deals", "field": "Day Porter Hours", "type": "Number · Facility Services deals" }
+      ],
+      "rail": ["Described", "Built in a sandbox", "Tested", "Approved", "Released to every office"],
+      "placeholder": "Describe a change…",
+      "go": "Make the change",
+      "log": "Change log"
+    }
+  },
+  "next": {
+    "kicker": "Next step",
+    "title": "Let's spend a few hours together in January and build the February moment.",
+    "body": "A working session with your leadership team, built on your priorities, your offices and your numbers.",
+    "contact": "Contact your account team",
+    "contactBody": "Reach out to Shawn Bowlus, your Account Director, or any member of the team below, and we'll set up the January session.",
+    "replay": "Replay the reel",
+    "walk": "Watch the full journey",
+    "team": [
+      { "name": "Shawn Bowlus", "role": "Account Director", "focus": "Account leadership & executive alignment" },
+      { "name": "Grant Stephens", "role": "Vice President", "focus": "Deal strategy & solution alignment" },
+      { "name": "Eric Dalton", "role": "Lead Solution Engineer", "focus": "Core CRM & franchise architecture" },
+      { "name": "Diego Condit", "role": "Lead Engagement Solution Engineer", "focus": "Technical alignment & architecture" },
+      { "name": "James Kelsall", "role": "Marketing Solution Engineer", "focus": "Digital demo & solution engineering" },
+      { "name": "Barry Hebda", "role": "Marketing Specialist", "focus": "Marketing & franchise solutioning" }
+    ]
+  },
+  "meter": {
+    "label": "Spotless",
+    "title": "Your clean sweep",
+    "done": "Network: spotless.",
+    "doneBody": "You've tried every interactive. Thanks for exploring. Share this with your team:",
+    "share": "Copy link",
+    "copied": "Link copied",
+    "items": {
+      "sweep": "Made it spotless",
+      "beatclock": "Beat the Clock",
+      "zip": "Routed a lead by ZIP",
+      "agent": "Talked to the website agent",
+      "campaign": "Built a campaign",
+      "brief": "Asked Agentforce for the day",
+      "leadwork": "Worked a lead past the guardrail",
+      "score": "Tuned the lead score",
+      "identity": "Merged a duplicate",
+      "sitewalk": "Captured a site walk",
+      "override": "Logged an authorized override",
+      "cbo": "Closed a CBO deal by the rules",
+      "balance": "Balanced the network",
+      "wipe": "Wiped today into tomorrow",
+      "offer": "Sent a certified work offer",
+      "night": "Scrubbed the night shift",
+      "value": "Explored the value",
+      "askchange": "Asked for a change"
+    }
+  },
+  "present": {
+    "title": "Present mode",
+    "tracks": [
+      { "id": "leadership", "label": "Leadership", "routes": ["#/", "#/network", "#/future", "#/value", "#/roadmap"] },
+      { "id": "it", "label": "IT", "routes": ["#/network", "#/journey/3", "#/journey/5", "#/journey/8", "#/roadmap"] },
+      { "id": "sm", "label": "Sales & Marketing", "routes": ["#/journey/1", "#/journey/2", "#/journey/3", "#/journey/4", "#/journey/5", "#/journey/6", "#/today-tomorrow", "#/future"] }
+    ],
+    "help": "← → advance · 1–8 jump · Esc exit"
+  }
+}
