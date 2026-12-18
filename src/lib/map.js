@@ -1,6 +1,7 @@
 import { s } from './dom.js';
 import MAP from '../data/map.json';
 import ORG from '../data/org.json';
+import GEO from '../data/zipgeo.json';
 
 export const DEMO_OFFICES = ['Nashville', 'Little Rock', 'Tampa Bay', 'Denver', 'Knoxville', 'Orange County CA', 'New York Metro'];
 export const HQ = 'Alpharetta (HQ)';
@@ -72,3 +73,38 @@ export function mapRing(layer, [x, y], { dur = 1200, color = '#78BE21', r = 13 }
 }
 
 export function lookupZip(z) { return ORG.zips[String(z).trim()] || null; }
+
+const toRad = (d) => (d * Math.PI) / 180;
+function miles([a1, o1], [a2, o2]) {
+  const dA = toRad(a2 - a1), dO = toRad(o2 - o1);
+  const x = Math.sin(dA / 2) ** 2 + Math.cos(toRad(a1)) * Math.cos(toRad(a2)) * Math.sin(dO / 2) ** 2;
+  return 3959 * 2 * Math.asin(Math.sqrt(x));
+}
+function nearestZip3(z3) {
+  if (GEO.z3[z3]) return GEO.z3[z3];
+  const n = parseInt(z3, 10);
+  for (let d = 1; d < 1000; d++) {
+    for (const k of [n - d, n + d]) { const key = String(k).padStart(3, '0'); if (k >= 0 && GEO.z3[key]) return GEO.z3[key]; }
+  }
+  return GEO.metros['Nashville'];
+}
+const officeLabel = (n) => (DEMO_OFFICES.includes(n) ? `${n} office` : `JAN-PRO of ${n}`);
+
+/** Always routes: exact territory match first, then the nearest office in the network. */
+export function resolveZip(raw) {
+  const v = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const exact = ORG.zips[v.slice(0, 5)];
+  if (exact) return { input: v.slice(0, 5), office: exact[2], label: officeLabel(exact[2]), place: `${exact[0]}, ${exact[1]}`, how: 'territory' };
+  let pt = null, input = v, kind = 'zip';
+  const ca = v.match(/^([ABCEGHJ-NPRSTVXY])\d[A-Z]/);
+  if (ca) { pt = GEO.ca[ca[1]]; input = v.slice(0, 3) + (v.length > 3 ? ' ' + v.slice(3, 6) : ''); kind = 'postal'; }
+  else {
+    const digits = v.replace(/\D/g, '');
+    if (digits.length >= 1) { const z3 = (digits + '00').slice(0, 3); pt = nearestZip3(z3); input = digits.slice(0, 5); }
+  }
+  if (!pt) return { input: v || '—', office: HQ, label: 'Corporate inside sales', place: 'Reviewed and assigned by HQ', how: 'hq' };
+  const pool = Object.entries(GEO.metros).filter(([n]) => !(kind === 'zip' && /Toronto|Vancouver|Montreal|Calgary|Edmonton|Winnipeg|Ottawa|Halifax|Regina|Quebec/.test(n)) && !(kind === 'postal' && !/Toronto|Vancouver|Montreal|Calgary|Edmonton|Winnipeg|Ottawa|Halifax|Regina|Quebec/.test(n)));
+  let best = null;
+  for (const [n, ll] of pool) { const d = miles(pt, ll); if (!best || d < best.d) best = { n, d }; }
+  return { input, office: best.n, label: officeLabel(best.n), place: best.d <= 300 ? `nearest office · about ${Math.max(5, Math.round(best.d / 5) * 5)} miles` : 'covering office for this market', how: 'nearest' };
+}

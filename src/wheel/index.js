@@ -2,7 +2,7 @@ import { h, asset, sleep } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { openModal } from '../lib/modal.js';
 import { sparkle, typeInto } from '../lib/fx.js';
-import { buildMap, lookupZip } from '../lib/map.js';
+import { buildMap, resolveZip } from '../lib/map.js';
 import { routeOnMap } from '../views/network.js';
 import { openAgent } from './agent.js';
 import { openCampaign } from './campaign.js';
@@ -15,17 +15,17 @@ import C from '../content.json';
 function openZip(ctx) {
   const Z = C.wheel.zip, N = C.network;
   const map = buildMap({ cls: 'zip-map' });
-  const input = h('input', { type: 'text', inputmode: 'numeric', maxlength: 5, value: '37203', 'aria-label': 'ZIP code' });
+  const input = h('input', { type: 'text', maxlength: 7, value: '37203', autocomplete: 'postal-code', 'aria-label': 'ZIP or postal code' });
   const out = h('div.zip-out', { role: 'status', 'aria-live': 'polite' });
   const form = h('form.zip-card', {
     onsubmit: async (e) => {
-      e.preventDefault(); const hit = lookupZip(input.value);
+      e.preventDefault(); if (!input.value.trim()) { input.focus(); return; }
+      const r = resolveZip(input.value);
       out.innerHTML = '';
-      if (!hit) { out.append(h('span.miss', N.zipMiss)); return; }
-      out.append(h('span.hit', icon('check'), `${Z.routed} `, h('b', `${hit[2]} office`), ` · ${hit[0]}, ${hit[1]} · rep notified · 1-hour clock started`));
-      await routeOnMap(map.g, hit[2]); sparkle(form, 26); ctx.complete('zip');
+      out.append(h('span.hit', icon('check'), `${r.input} → ${Z.routed} `, h('b', r.label), ` · ${r.place} · rep notified · 1-hour clock started`));
+      await routeOnMap(map.g, r.office); sparkle(form, 26); ctx.complete('zip');
     }
-  }, h('div.zc-row', input, h('button.btn.small.green', { type: 'submit' }, N.zipGo)), out, h('p.muted.small', 'Try 37203 (Nashville), 33606 (Tampa), 72201 (Little Rock), 80202 (Denver) or 10001 (New York).'));
+  }, h('div.zc-row', input, h('button.btn.small.green', { type: 'submit' }, N.zipGo)), out, h('p.muted.small', 'Try any U.S. ZIP or Canadian postal code: your office, your home, a client site. Every one routes to an office.'));
   openModal({ title: Z.title, cls: 'dark', body: h('div.zip-wheel', form, h('div.zip-mapwrap', map.svg)) });
 }
 

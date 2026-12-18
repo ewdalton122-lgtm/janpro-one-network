@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { h, s, reduced, asset } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
 import { sparkle, trail, illus } from '../lib/fx.js';
-import { buildMap, city, cityNames, DEMO_OFFICES, HQ, WEB, arcPath, pulseAlong, mapRing, ORG, lookupZip } from '../lib/map.js';
+import { buildMap, city, cityNames, DEMO_OFFICES, HQ, WEB, arcPath, pulseAlong, mapRing, ORG, lookupZip, resolveZip } from '../lib/map.js';
 import { openBeatClock } from '../games/beatclock.js';
 import C from '../content.json';
 
@@ -16,6 +16,11 @@ export function routeOnMap(layers, officeName, { fromWeb = true } = {}) {
     if (fromWeb) await pulseAlong(layers.fx, arcPath(WEB, hub, .18), { dur: 650, color: '#FFFFFF', r: 5 });
     await pulseAlong(layers.fx, arcPath(hub, dest), { dur: 750, color: '#78BE21' });
     mapRing(layers.fx, dest, { dur: 900 });
+    if (!DEMO_OFFICES.includes(officeName) && officeName !== HQ) {
+      const t = s('text', { x: dest[0] + 14, y: dest[1] - 12, class: 'route-lbl' }); t.textContent = officeName;
+      layers.fx.appendChild(t);
+      t.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 3600 }).onfinish = () => t.remove();
+    }
   };
   return run();
 }
@@ -104,16 +109,16 @@ export default {
       h('button', { type: 'button', 'aria-pressed': 'false', 'data-m': 'tomorrow' }, icon('squeegee'), N.tomorrow),
       h('span.knob'));
     const note = h('p.lead.net-note', N.todayNote);
-    const zipIn = h('input', { type: 'text', inputmode: 'numeric', maxlength: 5, placeholder: N.zipPlaceholder, 'aria-label': 'ZIP code' });
+    const zipIn = h('input', { type: 'text', maxlength: 7, autocomplete: 'postal-code', placeholder: N.zipPlaceholder, 'aria-label': 'ZIP or postal code' });
     const zipOut = h('div.zip-out', { role: 'status', 'aria-live': 'polite' });
     const zipForm = h('form.zip-card.glass', {
       onsubmit: async (e) => {
         e.preventDefault();
-        const z = zipIn.value.trim(); const hit = lookupZip(z);
-        if (!hit) { zipOut.innerHTML = ''; zipOut.append(h('span.miss', N.zipMiss)); return; }
+        if (!zipIn.value.trim()) { zipIn.focus(); return; }
+        const r = resolveZip(zipIn.value);
         if (mode.v !== 'tomorrow') await setMode('tomorrow');
-        zipOut.innerHTML = ''; zipOut.append(h('span.hit', icon('check'), `${z} · ${hit[0]}, ${hit[1]} → `, h('b', `${hit[2]} office`)));
-        await routeOnMap(tomorrow.g, hit[2]);
+        zipOut.innerHTML = ''; zipOut.append(h('span.hit', icon('check'), `${r.input} → `, h('b', r.label), ` · ${r.place} · rep notified · 1-hour clock started`));
+        await routeOnMap(tomorrow.g, r.office);
         sparkle(zipForm, 22); ctx.complete('zip');
       }
     }, h('div.zc-title', icon('pin'), N.zipTitle), h('div.zc-row', zipIn, h('button.btn.small.green', { type: 'submit' }, N.zipGo)), zipOut);

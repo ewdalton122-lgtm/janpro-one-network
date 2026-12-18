@@ -475,3 +475,5 @@ input[type="range"]:focus-visible { outline: 3px solid var(--jp-sky); outline-of
   .tt-toggle button { height: 40px; padding: 0 16px; font-size: 16px; }
   .j-device.phone .phone { height: 560px; }
 }
+
+.route-lbl { font: 800 20px var(--head); fill: #9BDB4E; paint-order: stroke; stroke: #021449; stroke-width: 5px; letter-spacing: .02em; }
