@@ -4,7 +4,8 @@
     "tagline": "Every lead. Every office. Every clean. One platform.",
     "prepared": "Prepared for JAN-PRO by Salesforce · December 2026 · Illustrative demo data.",
     "illustrative": "Illustrative demo data",
-    "forward": "Future-state concepts show the direction of the platform and are not Phase 1 scope or a commitment to specific features or dates."
+    "forward": "Future-state concepts show the direction of the platform and are not Phase 1 scope or a commitment to specific features or dates.",
+    "lenses": false
   },
   "dock": [
     {
@@ -14,46 +15,52 @@
       "icon": "home"
     },
     {
-      "id": "network",
-      "route": "#/network",
-      "label": "The network",
-      "icon": "network"
-    },
-    {
-      "id": "journey",
-      "route": "#/journey/1",
-      "label": "One lead",
-      "icon": "route"
-    },
-    {
-      "id": "today-tomorrow",
-      "route": "#/today-tomorrow",
-      "label": "Today / Tomorrow",
+      "id": "heard",
+      "route": "#/heard",
+      "label": "What we heard",
       "icon": "squeegee"
     },
     {
-      "id": "future",
-      "route": "#/future",
-      "label": "Night shift",
+      "id": "demand",
+      "route": "#/demand",
+      "label": "Create Demand",
+      "icon": "spark"
+    },
+    {
+      "id": "lead",
+      "route": "#/lead",
+      "label": "Win the Lead",
+      "icon": "route"
+    },
+    {
+      "id": "deal",
+      "route": "#/deal",
+      "label": "Win the Deal",
+      "icon": "handshake"
+    },
+    {
+      "id": "run",
+      "route": "#/run",
+      "label": "Run the Network",
+      "icon": "network"
+    },
+    {
+      "id": "phase2",
+      "route": "#/phase2",
+      "label": "Phase 2",
       "icon": "moon"
     },
     {
-      "id": "value",
-      "route": "#/value",
-      "label": "Value",
-      "icon": "gauge"
-    },
-    {
-      "id": "roadmap",
-      "route": "#/roadmap",
-      "label": "The path",
-      "icon": "flag"
+      "id": "vision",
+      "route": "#/vision",
+      "label": "The vision",
+      "icon": "eye"
     },
     {
       "id": "next",
       "route": "#/next",
-      "label": "Next step",
-      "icon": "handshake"
+      "label": "Next steps",
+      "icon": "flag"
     }
   ],
   "lenses": [
@@ -148,16 +155,16 @@
     "tagline": "Every lead. Every office. Every clean. One platform.",
     "intro": "Tomorrow, JAN-PRO runs as one network. One lead, start to finish, on one platform for every office. Here's what we heard, what we showed you, and where it goes next.",
     "play": "Play the 90-second reel",
-    "start": "Follow one lead",
-    "lensQ": "I'm looking at this as…",
-    "recapChip": "What you saw on Dec 17",
+    "start": "Start here",
+    "recapChip": "The Dec 17 demo, recapped (5 min)",
     "recap": [
       "A buyer's question on jan-pro.com became a routed, scored lead in about a minute.",
       "The office worked it with guardrails, captured the site walk by voice and closed it cleanly.",
       "Corporate watched every office live, and we previewed Phase 2: the client portal and the owner's own app."
     ],
-    "gallery": "JAN-PRO in its own words",
-    "galleryNote": "Official JAN-PRO videos, played from YouTube."
+    "recapTitle": "The Dec 17 demo, recapped",
+    "recapNote": "A narrated five-minute replay of the scenes we showed you on December 17, start to finish. Not the meeting recording.",
+    "lensQ": "I'm looking at this as…"
   },
   "videos": [
     {
@@ -245,7 +252,7 @@
         "title": "AI search to agent",
         "device": "laptop",
         "screen": "agent",
-        "happening": "A facilities manager researching multi-location cleaning lands on jan-pro.com. The AI agent answers questions, shows the fitness-center services overview, switches to Spanish, then captures an email and ZIP for a free estimate.",
+        "happening": "At 9:47 PM, a facilities manager researching multi-location cleaning lands on jan-pro.com. The AI agent answers questions, shows the fitness-center services overview, switches to Spanish, then captures an email and ZIP for a free estimate.",
         "matters": "Buyers get answers 24/7, in any language. No lead waits until Monday.",
         "wheel": "agent",
         "chips": [
@@ -307,7 +314,7 @@
         "title": "The day, curated",
         "device": "laptop",
         "screen": "home",
-        "happening": "The rep's home page opens on an Agentforce daily brief: respond to the new dental lead, rescue a stalled deal, prep today's site walk. Speed to lead and site-walk tiles sit right below.",
+        "happening": "At 8:00 AM the next morning, the rep’s home page opens on an Agentforce daily brief: respond to the new dental lead, rescue a stalled deal, prep today’s site walk. Speed to lead and site-walk tiles sit right below.",
         "matters": "Simplicity. The system tells every rep what to do next.",
         "wheel": "brief",
         "chips": [
@@ -439,7 +446,8 @@
           }
         ]
       }
-    ]
+    ],
+    "chapterNext": "Next chapter"
   },
   "wheel": {
     "done": "Nice. That's one more clean sweep.",
@@ -674,7 +682,7 @@
     ]
   },
   "future": {
-    "kicker": "The future state",
+    "kicker": "Phase 2 · Future state",
     "title": "The night shift",
     "frame": "Phase 1 is sales and marketing. Here's where the same platform goes next.",
     "scrub": "Drag the moon to move through the night",
@@ -964,9 +972,9 @@
     }
   },
   "next": {
-    "kicker": "Next step",
-    "title": "Let's spend a few hours together in January and build the February moment.",
-    "body": "A working session with your leadership team, built on your priorities, your offices and your numbers.",
+    "kicker": "Next steps",
+    "title": "Our mutual plan to the February moment.",
+    "body": "Built together, on your priorities, your offices and your numbers. Dates are set together.",
     "contact": "Contact your account team",
     "contactBody": "Reach out to Shawn Bowlus, your Account Director, or any member of the team below, and we'll set up the January session.",
     "replay": "Replay the reel",
@@ -1002,7 +1010,76 @@
         "role": "Marketing Specialist",
         "focus": "Marketing & franchise solutioning"
       }
-    ]
+    ],
+    "planTitle": "Mutual action plan",
+    "here": "You are here",
+    "plan": [
+      {
+        "when": "Dec 15, 2026",
+        "t": "Discovery and requirements review",
+        "body": "Current state, systems and priorities.",
+        "owner": "JAN-PRO & Salesforce",
+        "done": true
+      },
+      {
+        "when": "Dec 17, 2026",
+        "t": "Executive readback and Art of the Possible demo",
+        "body": "One lead, start to finish, on one platform for every office.",
+        "owner": "JAN-PRO & Salesforce",
+        "done": true
+      },
+      {
+        "when": "To be set together",
+        "t": "Finalize personas, demo scenes and target KPIs",
+        "body": "Confirm the top priorities and the numbers that define success.",
+        "owner": "JAN-PRO & Salesforce",
+        "here": true
+      },
+      {
+        "when": "To be set together",
+        "t": "Technical architecture working session",
+        "body": "A multi-hour working session with JAN-PRO IT on the data model, integrations and office hierarchy.",
+        "owner": "JAN-PRO IT & Salesforce"
+      },
+      {
+        "when": "To be set together",
+        "t": "Phase 1 scope and business case",
+        "body": "Scope the sales and marketing foundation and validate the value together.",
+        "owner": "Salesforce & JAN-PRO"
+      },
+      {
+        "when": "To be set together",
+        "t": "Executive alignment and target kickoff",
+        "body": "Agree the path and the first willing offices.",
+        "owner": "JAN-PRO & Salesforce"
+      },
+      {
+        "when": "February",
+        "t": "Announce the path to the network",
+        "body": "JAN-PRO’s conference: show regional and franchise owners where the network is headed. Your date, our priority.",
+        "owner": "JAN-PRO",
+        "hero": true
+      }
+    ],
+    "beyondTitle": "And beyond",
+    "beyond": [
+      {
+        "when": "Phase 1 · first ~90 days",
+        "t": "Sales & marketing foundation",
+        "body": "Lead intake and ZIP routing, one data model and office hierarchy, campaigns and attribution, the sales console and mobile, corporate dashboards."
+      },
+      {
+        "when": "Pilot → scale",
+        "t": "Willing offices first",
+        "body": "Start with offices that want to go first, prove it, then roll out across the network."
+      },
+      {
+        "when": "Phase 2",
+        "t": "Service and growth runways",
+        "body": "Service, the CBO app, the client portal, and Facility Services and National Accounts workflows."
+      }
+    ],
+    "teamTitle": "Your Salesforce team"
   },
   "meter": {
     "label": "Spotless",
@@ -1013,6 +1090,7 @@
     "copied": "Link copied",
     "items": {
       "sweep": "Made it spotless",
+      "heard": "Wiped what we heard into tomorrow",
       "beatclock": "Beat the Clock",
       "zip": "Routed a lead by ZIP",
       "agent": "Talked to the website agent",
@@ -1025,53 +1103,428 @@
       "override": "Logged an authorized override",
       "cbo": "Closed a CBO deal by the rules",
       "balance": "Balanced the network",
-      "wipe": "Wiped today into tomorrow",
       "offer": "Sent a certified work offer",
       "night": "Scrubbed the night shift",
       "value": "Explored the value",
-      "askchange": "Asked for a change"
+      "askchange": "Asked for a change",
+      "hub": "Switched the hub view"
     }
   },
   "present": {
     "title": "Present mode",
     "tracks": [
       {
-        "id": "leadership",
-        "label": "Leadership",
+        "id": "story",
+        "label": "The full story",
         "routes": [
           "#/",
-          "#/network",
-          "#/future",
-          "#/value",
-          "#/roadmap"
-        ]
-      },
-      {
-        "id": "it",
-        "label": "IT",
-        "routes": [
-          "#/network",
-          "#/journey/3",
-          "#/journey/5",
-          "#/journey/8",
-          "#/roadmap"
-        ]
-      },
-      {
-        "id": "sm",
-        "label": "Sales & Marketing",
-        "routes": [
+          "#/heard",
           "#/journey/1",
           "#/journey/2",
           "#/journey/3",
           "#/journey/4",
           "#/journey/5",
           "#/journey/6",
-          "#/today-tomorrow",
-          "#/future"
+          "#/journey/7",
+          "#/run",
+          "#/phase2",
+          "#/vision",
+          "#/next"
+        ]
+      },
+      {
+        "id": "leadership",
+        "label": "Leadership",
+        "routes": [
+          "#/",
+          "#/heard",
+          "#/run",
+          "#/phase2",
+          "#/vision",
+          "#/next"
+        ]
+      },
+      {
+        "id": "it",
+        "label": "IT",
+        "routes": [
+          "#/heard",
+          "#/run",
+          "#/journey/3",
+          "#/journey/5",
+          "#/vision",
+          "#/next"
+        ]
+      },
+      {
+        "id": "sm",
+        "label": "Sales & Marketing",
+        "routes": [
+          "#/heard",
+          "#/journey/1",
+          "#/journey/2",
+          "#/journey/3",
+          "#/journey/4",
+          "#/journey/5",
+          "#/journey/6",
+          "#/journey/7"
         ]
       }
     ],
-    "help": "← → advance · 1–8 jump · Esc exit"
+    "help": "← → advance · 1–9 jump · Esc exit"
+  },
+  "chapters": [
+    {
+      "id": "demand",
+      "n": 1,
+      "label": "Create Demand",
+      "sub": "Every buyer answered, any hour, any language.",
+      "stops": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "lead",
+      "n": 2,
+      "label": "Win the Lead",
+      "sub": "Every lead lands once, in the right office, fast.",
+      "stops": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "deal",
+      "n": 3,
+      "label": "Win the Deal",
+      "sub": "Proposals before you leave the lot, by the rules.",
+      "stops": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "run",
+      "n": 4,
+      "label": "Run the Network",
+      "sub": "One live view of 110 offices.",
+      "route": "#/run"
+    },
+    {
+      "id": "phase2",
+      "n": 5,
+      "label": "Phase 2",
+      "sub": "Where the platform goes next.",
+      "route": "#/phase2"
+    }
+  ],
+  "heard": {
+    "kicker": "What we heard",
+    "title": "From monthly Excel to a live view of the network",
+    "intro": "The $1B goal needs a live view of leads, proposals and closes, a faster first response, and one standard that 110 offices will actually adopt. Here is how today compares with tomorrow.",
+    "hint": "Drag the squeegee, or click the arrow, to wipe each row into tomorrow",
+    "wipeAll": "Wipe them all",
+    "todayTag": "Today",
+    "tomorrowTag": "Tomorrow",
+    "see": "See it",
+    "rows": [
+      {
+        "today": "Results arrive 50 days late",
+        "todayBody": "Monthly Excel reports reach corporate about 50 days after month end, so December results show up in February.",
+        "tomorrow": "See the business live",
+        "tomorrowBody": "Every office’s leads, speed to lead and closes sit in one view as each office comes on.",
+        "icon": "chart",
+        "route": "#/run"
+      },
+      {
+        "today": "Leads slip through the cracks",
+        "todayBody": "About 25% of appointments come from untracked sources, and routing errors have recurred since March 2026.",
+        "tomorrow": "Route every lead once, fast",
+        "tomorrowBody": "Each lead lands in one hub, goes to the right office by ZIP, and carries a known source and a clock on first contact.",
+        "icon": "route",
+        "route": "#/journey/3"
+      },
+      {
+        "today": "Every office bids differently",
+        "todayBody": "90% of proposals happen on site, with no shared pricing tool or template across offices.",
+        "tomorrow": "Send proposals from the job site",
+        "tomorrowBody": "Notes captured by phone and a proposal out before the team leaves the lot.",
+        "icon": "phone",
+        "route": "#/journey/6"
+      },
+      {
+        "today": "110 offices, no one standard",
+        "todayBody": "Offices run their own tools, and past rollouts were too flexible and too hard to use.",
+        "tomorrow": "Run one standard with local flexibility",
+        "tomorrowBody": "Stage gates and approvals are enforced, overrides are logged, and handoffs to operations stay clean.",
+        "icon": "shield",
+        "route": "#/journey/5"
+      }
+    ],
+    "prioritiesLabel": "Your priorities:",
+    "priorities": [
+      {
+        "t": "Unify data across the network",
+        "where": [
+          [
+            "Run the Network: the hub and corporate, live",
+            "#/run"
+          ],
+          [
+            "Win the Lead: routed by ZIP, checked for duplicates",
+            "#/journey/3"
+          ]
+        ]
+      },
+      {
+        "t": "Better, easier tools to drive adoption",
+        "where": [
+          [
+            "Win the Lead: the day, curated",
+            "#/journey/4"
+          ],
+          [
+            "Win the Deal: site walk by voice",
+            "#/journey/6"
+          ],
+          [
+            "Phase 2: the owner’s own app",
+            "#/phase2"
+          ]
+        ]
+      },
+      {
+        "t": "Grow national accounts and facility services",
+        "where": [
+          [
+            "Win the Deal: franchise sales",
+            "#/journey/7"
+          ],
+          [
+            "Phase 2: special service becomes revenue",
+            "#/phase2"
+          ]
+        ]
+      }
+    ],
+    "next": "Where to next?",
+    "response": "See how we meet all 127 requirements"
+  },
+  "doors": {
+    "kicker": "Where to next?",
+    "title": "Pick a path. Every chapter is one click away on the left.",
+    "doors": [
+      {
+        "icon": "route",
+        "title": "Follow one lead",
+        "body": "The whole story, chapter by chapter: create demand, win the lead, win the deal, run the network.",
+        "meta": "About 8 minutes · recommended first",
+        "route": "#/demand",
+        "cta": "Start with Create Demand"
+      },
+      {
+        "icon": "network",
+        "title": "See the network live",
+        "body": "Corporate’s live view, the one hub behind every office, and a ZIP router you can try yourself.",
+        "meta": "About 3 minutes",
+        "route": "#/run",
+        "cta": "Open Run the Network"
+      },
+      {
+        "icon": "moon",
+        "title": "What’s next",
+        "body": "Phase 2, the connected vision and our mutual plan to the February moment.",
+        "meta": "About 4 minutes",
+        "route": "#/phase2",
+        "cta": "Open Phase 2"
+      }
+    ],
+    "watch": "Prefer to watch?",
+    "reel": "Play the 90-second reel",
+    "recap": "The Dec 17 demo, recapped (5 min)"
+  },
+  "vision": {
+    "kicker": "The vision",
+    "title": "Accelerate franchisee success at network scale",
+    "intro": "JAN-PRO is building a $1B brand by empowering franchisees and winning national accounts. One integrated platform puts the franchisee at the center.",
+    "orbCenter": "Franchise 360",
+    "orbSub": "One integrated platform",
+    "orbHint": "Hover or tap a capability to see where you saw it",
+    "spokes": [
+      {
+        "id": "ai",
+        "t": "AI Agents",
+        "body": "Agents answer buyers at 9:47 PM, write each rep’s morning brief, and handle client requests in the portal.",
+        "seen": [
+          [
+            "Website agent",
+            "#/journey/1"
+          ],
+          [
+            "The day, curated",
+            "#/journey/4"
+          ],
+          [
+            "Client portal agent",
+            "#/phase2"
+          ]
+        ]
+      },
+      {
+        "id": "view",
+        "t": "One Customer View",
+        "body": "One record of truth for every client, lead and CBO across corporate and every office. Duplicates are caught before anyone dials.",
+        "seen": [
+          [
+            "The hub",
+            "#/run"
+          ],
+          [
+            "Lead lands, checked",
+            "#/journey/3"
+          ]
+        ]
+      },
+      {
+        "id": "route",
+        "t": "Lead Routing",
+        "body": "Every lead lands once and routes by ZIP to the right office, with a known source and a clock on first contact.",
+        "seen": [
+          [
+            "Routed by ZIP",
+            "#/journey/3"
+          ],
+          [
+            "Try the ZIP router",
+            "#/run"
+          ]
+        ]
+      },
+      {
+        "id": "royalty",
+        "t": "Royalty Reporting",
+        "body": "Live rollups replace month-end spreadsheets. In Phase 2, completed cleans flow from the app so the monthly report becomes a confirmation.",
+        "seen": [
+          [
+            "Corporate, live",
+            "#/run"
+          ],
+          [
+            "Clean complete",
+            "#/phase2"
+          ]
+        ]
+      },
+      {
+        "id": "jobs",
+        "t": "Job Scheduling",
+        "body": "Tonight’s cleans, routes and certified work offers in the owner’s own app.",
+        "seen": [
+          [
+            "The night shift",
+            "#/phase2"
+          ]
+        ]
+      },
+      {
+        "id": "mobile",
+        "t": "Mobile First",
+        "body": "Site walks captured by voice and proposals sent from the parking lot. Owners run their night from their phone.",
+        "seen": [
+          [
+            "Site walk to proposal",
+            "#/journey/6"
+          ],
+          [
+            "The CBO’s own app",
+            "#/phase2"
+          ]
+        ]
+      }
+    ],
+    "seenLabel": "Where you saw it",
+    "steps": [
+      {
+        "k": "Win",
+        "t": "Leads that route themselves",
+        "body": "Capture · Qualify · Route",
+        "route": "#/journey/3"
+      },
+      {
+        "k": "Run",
+        "t": "Single system",
+        "body": "Corporate, regional and CBO · Single source of truth · Compliance",
+        "route": "#/run"
+      },
+      {
+        "k": "Prove",
+        "t": "Brand standards and adoption",
+        "body": "Process · Standardization · Reporting",
+        "route": "#/journey/5"
+      }
+    ],
+    "impactTitle": "Results you can measure",
+    "impact": [
+      {
+        "h": "Live visibility",
+        "big": "Day 1",
+        "rows": [
+          "90% leads tracked"
+        ]
+      },
+      {
+        "h": "Revenue",
+        "big": "+30%",
+        "bigL": "productivity",
+        "rows": [
+          "+30% sales revenue",
+          "+29% pipeline"
+        ]
+      },
+      {
+        "h": "Scale",
+        "big": "+34%",
+        "bigL": "lifetime value",
+        "rows": [
+          "−27% cost to acquire",
+          "+32% marketing ROI"
+        ]
+      }
+    ],
+    "impactFoot": "Salesforce: self-reported customer averages, not a forecast (Customer Success Metrics). JAN-PRO: planning targets from its requirements draft, to be validated."
+  },
+  "run": {
+    "steps": [
+      {
+        "id": "corp",
+        "label": "Corporate, live"
+      },
+      {
+        "id": "hub",
+        "label": "The hub"
+      },
+      {
+        "id": "map",
+        "label": "Live network"
+      },
+      {
+        "id": "change",
+        "label": "Change once"
+      },
+      {
+        "id": "value",
+        "label": "What it’s worth",
+        "route": "#/value"
+      }
+    ],
+    "mapTitle": "Every lead, every office, live on one map.",
+    "mapNote": "Leads arrive from the web and every channel, land in the corporate hub, and route to the right office by ZIP. Hover an office to see its book and its CBO balance.",
+    "changeKicker": "Change once, every office gets it",
+    "changeTitle": "One standard, released to 110 offices at once.",
+    "changeBody": "Corporate owns the fields, stages and templates. Describe a change, review it, test it, and every office gets it on the next page load.",
+    "valueCta": "What it’s worth",
+    "back": "Back to Run the Network"
   }
 }

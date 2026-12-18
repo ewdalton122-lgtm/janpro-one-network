@@ -16,12 +16,29 @@ let presentTrack = null;
 export function registerView(v) { views.set(v.id, v); }
 
 /* ---------- routing ---------- */
+const ROUTE_VIEW = { welcome: 'welcome', heard: 'heard', doors: 'doors', demand: 'journey', lead: 'journey', deal: 'journey', journey: 'journey', run: 'run', value: 'value', phase2: 'future', vision: 'vision', next: 'next', response: 'response' };
+const ALIAS = { network: '#/run', 'today-tomorrow': '#/heard', future: '#/phase2', roadmap: '#/vision' };
+const MAXSTOP = 7;
+const chapterOf = (n) => C.chapters.find((c) => (c.stops || []).includes(n));
 export function parseHash(hash = location.hash) {
   const path = hash.replace(/^#\/?/, '').replace(/\?.*$/, '');
   const [a, b] = path.split('/');
   if (!a) return { id: 'welcome', param: null };
-  if (a === 'journey') return { id: 'journey', param: Math.min(8, Math.max(1, parseInt(b || '1', 10) || 1)) };
-  return views.has(a) ? { id: a, param: b || null } : { id: 'welcome', param: null };
+  if (ALIAS[a]) return { alias: ALIAS[a] };
+  if (a === 'journey') {
+    const n = parseInt(b || '1', 10) || 1;
+    if (n > MAXSTOP) return { alias: '#/run' };
+    return { id: 'journey', param: Math.max(1, n) };
+  }
+  const ch = C.chapters.find((c) => c.id === a && c.stops);
+  if (ch) return { id: 'journey', param: ch.stops[0] };
+  let vid = ROUTE_VIEW[a];
+  if (vid === 'run' && !views.has('run')) vid = 'network';
+  return vid && views.has(vid) ? { id: vid, param: b || null } : { id: 'welcome', param: null };
+}
+function dockIdFor(id, param) {
+  if (id === 'journey') { const ch = chapterOf(param); return ch ? ch.id : 'demand'; }
+  return { future: 'phase2', value: 'run', network: 'run', doors: 'heard' }[id] || id;
 }
 export function go(route) { if (location.hash === route) onRoute(); else location.hash = route; }
 
@@ -35,11 +52,13 @@ function ensureBuilt(v) {
 }
 
 async function onRoute() {
-  const { id, param } = parseHash();
+  const r = parseHash();
+  if (r.alias) { location.replace(r.alias); return; }
+  const { id, param } = r;
   const next = views.get(id);
   ensureBuilt(next);
   if (current === id) {
-    if (param !== currentParam) { currentParam = param; next.enter && next.enter(param, ctx, true); }
+    if (param !== currentParam) { currentParam = param; updateDock(); next.enter && next.enter(param, ctx, true); }
     return;
   }
   if (busy) { busy = false; }
@@ -93,7 +112,7 @@ export function wipe(fromEl, toEl, { dir = 1 } = {}) {
 
 /* ---------- dock ---------- */
 function dockOrder() {
-  const lens = C.lenses.find((l) => l.id === store.get('lens'));
+  const lens = lensOn() && C.lenses.find((l) => l.id === store.get('lens'));
   const base = C.dock.map((d) => d.id);
   if (!lens) return base;
   const ordered = lens.order.filter((id) => base.includes(id));
@@ -103,7 +122,7 @@ function buildDock() {
   const dock = $('#dock');
   dock.innerHTML = '';
   const list = h('div.dock-list');
-  const lens = C.lenses.find((l) => l.id === store.get('lens'));
+  const lens = lensOn() && C.lenses.find((l) => l.id === store.get('lens'));
   const hiViews = lens ? new Set(lens.order.slice(1, 4)) : new Set();
   for (const id of dockOrder()) {
     const d = C.dock.find((x) => x.id === id);
@@ -117,9 +136,11 @@ function buildDock() {
   );
   updateDock();
 }
+const lensOn = () => C.meta.lenses !== false;
 function updateDock() {
+  const cur = dockIdFor(current, currentParam);
   document.querySelectorAll('#dock a').forEach((a) => {
-    if (a.dataset.id === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.id === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
 
@@ -135,7 +156,7 @@ function buildTopbar() {
     h('div.lockup', h('img.jp', { src: asset('assets/brand/janpro-logo-color.png'), alt: 'JAN-PRO Cleaning & Disinfecting' }), h('span.x', '×'), h('img.sf', { src: asset('assets/brand/salesforce-logo.png'), alt: 'Salesforce' })),
     h('div.tri', h('i'), h('i'), h('i')),
     h('div.top-right',
-      lensBtn,
+      lensOn() ? lensBtn : null,
       h('button.chip-btn.meter-btn', { type: 'button', 'aria-label': 'Spotless meter: your progress', onclick: openMeter }, meterRing, h('span.lbl', C.meter.label), meterPct),
       h('button.chip-btn', { type: 'button', 'aria-label': 'Present mode (P)', onclick: () => togglePresent() }, icon('present'), h('span.lbl', 'Present'))
     )
@@ -192,7 +213,7 @@ function step(delta) {
   }
   const v = views.get(current);
   if (v && v.step && v.step(delta)) return; // view handled internally
-  const order = dockOrder(); const i = order.indexOf(current);
+  const order = dockOrder(); const i = order.indexOf(dockIdFor(current, currentParam));
   const nid = order[(i + delta + order.length) % order.length];
   const d = C.dock.find((x) => x.id === nid);
   go(d.route);
@@ -204,7 +225,7 @@ function onKey(e) {
   else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   else if (e.key === 'p' || e.key === 'P') togglePresent();
   else if (e.key === 'Escape' && presentTrack) togglePresent(false);
-  else if (/^[1-8]$/.test(e.key)) { const id = dockOrder()[parseInt(e.key, 10) - 1]; if (id) go(C.dock.find((x) => x.id === id).route); }
+  else if (/^[1-9]$/.test(e.key)) { const id = dockOrder()[parseInt(e.key, 10) - 1]; if (id) go(C.dock.find((x) => x.id === id).route); }
 }
 function swipe() {
   let x0 = null, y0 = 0, t0 = 0;

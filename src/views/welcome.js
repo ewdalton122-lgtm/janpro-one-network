@@ -1,9 +1,9 @@
 import { gsap } from 'gsap';
 import { h, asset, reduced } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
-import { sparkle, trail, celebrate, toast } from '../lib/fx.js';
+import { trail, celebrate } from '../lib/fx.js';
 import { openModal } from '../lib/modal.js';
-import { store } from '../lib/store.js';
+import { playWalkthrough } from './journey.js';
 import C from '../content.json';
 
 const W = C.welcome;
@@ -13,25 +13,6 @@ export function playReel() {
     h('source', { src: asset('video/janpro-one-network-reel.mp4'), type: 'video/mp4' }),
     h('track', { kind: 'captions', src: asset('video/janpro-one-network-reel.vtt'), srclang: 'en', label: 'English (captions also burned in)' }));
   openModal({ title: 'JAN-PRO, One Network · The reel', cls: 'media', body: v, onClose: () => v.pause() });
-}
-
-function gallery() {
-  const grid = h('div.yt-grid', C.videos.map((v) => {
-    const card = h('button.yt-card', { type: 'button', 'aria-label': 'Play ' + v.title },
-      h('img', { src: asset(`assets/yt/${v.id}.webp`), alt: '', loading: 'lazy' }),
-      h('span.yt-play', icon('play')), h('span.yt-title', v.title));
-    card.addEventListener('click', () => {
-      const f = h('iframe', { src: `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1`, title: v.title, allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: true, loading: 'lazy' });
-      const wrap = h('div.yt-frame', f);
-      card.replaceWith(wrap);
-    });
-    return card;
-  }));
-  openModal({ title: W.gallery, body: h('div', h('p.muted', { style: { marginBottom: '14px' } }, W.galleryNote), grid) });
-}
-
-function recap() {
-  openModal({ title: W.recapChip, cls: 'narrow', body: h('ol.recap', W.recap.map((r) => h('li', r))) });
 }
 
 /* ---------- the clean-sweep opener ---------- */
@@ -133,10 +114,6 @@ function smudge(view, onDone) {
 export default {
   id: 'welcome', label: 'Welcome', dark: true,
   build(el, ctx) {
-    const lensRow = h('div.lens-row', h('span.lens-q', W.lensQ),
-      C.lenses.map((l) => h('button.lens-pill', { type: 'button', 'data-lens': l.id, onclick: (e) => { ctx.setLens(l.id); markLens(); toast('Lens set: ' + l.label + '. The dock now leads with what matters to you.', 'eye'); sparkle(e.currentTarget, 16); } }, l.label)));
-    const markLens = () => lensRow.querySelectorAll('.lens-pill').forEach((b) => b.classList.toggle('on', b.dataset.lens === store.get('lens')));
-    markLens();
     const poster = h('button.reel-poster', { type: 'button', 'aria-label': W.play, onclick: playReel },
       h('img', { src: asset('assets/reel-poster.webp'), alt: '', onerror: (e) => { e.target.style.display = 'none'; } }),
       h('span.reel-play', icon('play')),
@@ -150,16 +127,15 @@ export default {
           h('p.w-tagline', W.tagline),
           h('p.lead', W.intro),
           h('div.w-ctas',
-            h('button.btn.green', { type: 'button', onclick: playReel }, icon('play'), W.play),
-            h('button.btn.ghost', { type: 'button', onclick: () => ctx.go('#/network') }, W.start, icon('arrow'))),
+            h('button.btn.green.w-start', { type: 'button', onclick: () => ctx.go('#/heard') }, W.start, icon('arrow')),
+            h('button.btn.ghost', { type: 'button', onclick: playReel }, icon('play'), W.play)),
           h('div.w-chips',
-            h('button.chip-dark', { type: 'button', onclick: recap }, icon('clock'), W.recapChip),
-            h('button.chip-dark', { type: 'button', onclick: gallery }, icon('play'), W.gallery))),
+            h('button.chip-dark', { type: 'button', onclick: () => playWalkthrough(0, { title: W.recapTitle, note: W.recapNote }) }, icon('route'), W.recapChip))),
         h('div.w-media', poster,
-          h('div.w-shield', h('img', { src: asset('assets/brand/Green-Jan-Protected-Shield_RGB-01-1-optim.png'), alt: 'JAN Protected' }), h('span', 'Measurable Cleaning. Guaranteed Results®')))),
-      lensRow));
-    if (!sessionStorage.getItem('jp-swept')) {
-      smudge(el, () => { sessionStorage.setItem('jp-swept', '1'); ctx.complete('sweep'); });
+          h('div.w-shield', h('img', { src: asset('assets/brand/Green-Jan-Protected-Shield_RGB-01-1-optim.png'), alt: 'JAN Protected' }), h('span', 'Measurable Cleaning. Guaranteed Results®'))))));
+    let swept = false; try { swept = !!localStorage.getItem('jp-swept'); } catch (e) { /* private mode */ }
+    if (!swept) {
+      smudge(el, () => { try { localStorage.setItem('jp-swept', '1'); } catch (e) { /* ignore */ } ctx.complete('sweep'); });
     }
   },
   enter() {}

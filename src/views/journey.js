@@ -9,13 +9,13 @@ import C from '../content.json';
 
 const J = C.journey;
 
-export function playWalkthrough(t = 0) {
+export function playWalkthrough(t = 0, { title = J.watchAll, note = null } = {}) {
   const v = h('video', { controls: true, playsinline: true, preload: 'auto', poster: asset('assets/walk-poster.webp'), style: { width: '100%', display: 'block', background: '#000' } },
     h('source', { src: asset('video/janpro-one-network-journey.mp4'), type: 'video/mp4' }),
     h('track', { kind: 'captions', src: asset('video/janpro-one-network-journey.vtt'), srclang: 'en', label: 'English (captions also burned in)' }));
   const chapters = h('div.chapters', CH.chapters.map((c) => h('button', { type: 'button', onclick: () => { v.currentTime = c.t; v.play(); } }, h('b', fmt(c.t)), c.label)));
   v.addEventListener('loadedmetadata', () => { v.currentTime = t; v.play().catch(() => {}); }, { once: true });
-  openModal({ title: J.watchAll, cls: 'media', body: h('div.theater', v, chapters), onClose: () => v.pause() });
+  openModal({ title, cls: 'media', body: h('div', note ? h('p.theater-note', note) : null, h('div.theater', v, chapters)), onClose: () => v.pause() });
 }
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -49,7 +49,7 @@ function phonePreview() {
     h('div.pv-mic', icon('mic')));
 }
 
-function device(stop) {
+export function device(stop) {
   const hot = (stop.hotspots || []).map((hs, i) => {
     const b = h('button.hot', { type: 'button', style: { left: hs.x + '%', top: hs.y + '%' }, 'aria-label': hs.label, 'aria-expanded': 'false' }, String(i + 1));
     return b;
@@ -74,24 +74,46 @@ function device(stop) {
   return h('div.laptop', h('div.bezel', screen), h('div.base'));
 }
 
+const CHS = C.chapters;
+const chapterOf = (n) => CHS.find((c) => (c.stops || []).includes(n));
+const nextChapter = (ch) => CHS[CHS.indexOf(ch) + 1];
+const chRoute = (c) => c.route || `#/${c.id}`;
+const MAXSTOP = 7;
+
 export default {
   id: 'journey', label: 'One lead, start to finish',
   build(el, ctx) {
-    this.ctx = ctx; this.n = 1;
-    const steps = h('ol.stepper', J.stops.map((st) => h('li', h('a', { href: `#/journey/${st.n}`, 'data-n': st.n }, h('span.dot', st.n), h('span.t', st.time), h('span.l', st.title)))));
-    this.steps = steps;
+    this.ctx = ctx; this.n = 1; this.ch = null;
+    this.chHead = h('div.j-chapter');
+    this.steps = h('ol.stepper');
     this.stage = h('div.j-stage');
     el.appendChild(h('div.view-inner.journey',
-      h('div.j-head', h('div.kicker', J.kicker), steps,
+      h('div.j-head', this.chHead, this.steps,
         h('button.btn.small.ghost.j-all', { type: 'button', onclick: () => playWalkthrough(0) }, icon('play'), J.watchAll)),
       this.stage));
   },
+  setChapter(ch) {
+    if (this.ch === ch) return;
+    this.ch = ch;
+    this.chHead.innerHTML = '';
+    this.chHead.append(h('span.j-chn', `Chapter ${ch.n}`), h('b.j-cht', ch.label), h('span.j-chs', ch.sub));
+    this.steps.innerHTML = '';
+    ch.stops.forEach((sn, i) => {
+      const st = J.stops[sn - 1];
+      this.steps.appendChild(h('li', h('a', { href: `#/journey/${sn}`, 'data-n': sn }, h('span.dot', i + 1), h('span.l', st.title))));
+    });
+    if (!reduced()) gsap.from(this.chHead.children, { y: 10, opacity: 0, stagger: .06, duration: .4 });
+  },
   render(n, dir = 1) {
     const st = J.stops[n - 1];
+    const ch = chapterOf(n); this.setChapter(ch);
+    const idx = ch.stops.indexOf(n);
+    const last = idx === ch.stops.length - 1;
+    const nc = nextChapter(ch);
     const chap = CH.chapters.find((c) => c.stop === n);
     const panel = h('div.j-panel',
       h('div.j-copy',
-        h('div.j-meta', h('span.j-n', `Stop ${n} of 8`), h('span.j-time', icon('clock'), st.time)),
+        h('div.j-meta', h('span.j-n', `Stop ${idx + 1} of ${ch.stops.length}`), h('span.j-chip', ch.label)),
         h('h2.h-lg', st.title),
         h('div.j-chips', st.chips.map((c) => h('span.badge', c))),
         h('div.j-block', h('h3', J.happening), h('p', st.happening)),
@@ -101,7 +123,8 @@ export default {
           chap ? h('button.btn.ghost', { type: 'button', onclick: () => playWalkthrough(chap.t) }, icon('play'), J.watch) : null),
         h('div.j-nav',
           h('button.round', { type: 'button', 'aria-label': 'Previous stop', disabled: n === 1, onclick: () => this.ctx.go(`#/journey/${n - 1}`) }, icon('left')),
-          h('button.round', { type: 'button', 'aria-label': 'Next stop', disabled: n === 8, onclick: () => this.ctx.go(`#/journey/${n + 1}`) }, icon('arrow')),
+          last ? null : h('button.round', { type: 'button', 'aria-label': 'Next stop', onclick: () => this.ctx.go(`#/journey/${n + 1}`) }, icon('arrow')),
+          last && nc ? h('button.btn.small.j-nextch', { type: 'button', onclick: () => this.ctx.go(nc.stops ? `#/journey/${nc.stops[0]}` : chRoute(nc)) }, `${J.chapterNext}: ${nc.label}`, icon('arrow')) : null,
           illus())),
       h('div.j-device', { class: st.device }, device(st)));
     const old = this.stage.firstChild;
@@ -120,12 +143,12 @@ export default {
     });
   },
   enter(param) {
-    const n = param || 1; const dir = n >= this.n ? 1 : -1;
+    const n = Math.min(MAXSTOP, param || 1); const dir = n >= this.n ? 1 : -1;
     this.n = n; this.render(n, dir);
   },
   step(d) {
     const n = this.n + d;
-    if (n < 1 || n > 8) return false;
+    if (n < 1 || n > MAXSTOP) return false;
     this.ctx.go(`#/journey/${n}`); return true;
   }
 };

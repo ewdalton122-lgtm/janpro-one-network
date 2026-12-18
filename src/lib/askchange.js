@@ -1,13 +1,11 @@
 import { gsap } from 'gsap';
-import { h, reduced, sleep } from '../lib/dom.js';
-import { icon } from '../lib/icons.js';
-import { sparkle } from '../lib/fx.js';
+import { h, reduced, sleep } from './dom.js';
+import { icon } from './icons.js';
+import { sparkle } from './fx.js';
 import C from '../content.json';
 
-const R = C.roadmap;
-
-function askChange(ctx) {
-  const A = R.ask;
+export function askChange(ctx, onRelease) {
+  const A = C.roadmap.ask;
   const fields = [['Opportunity Name', 'Bayshore Pediatrics · Tile & Grout'], ['Stage', 'Closed Won'], ['Facility Type', 'Medical Facilities'], ['Square Footage', '7,400']];
   const formEl = h('div.ac-form', fields.map(([l, v]) => h('div.ac-f', h('span', l), h('b', v))));
   const rail = h('ol.ac-rail', A.rail.map((r) => h('li', h('i'), h('span', r))));
@@ -30,7 +28,7 @@ function askChange(ctx) {
       rail.children[i].className = 'ok';
     }
     log.prepend(h('li', icon('check'), h('span', h('b', preset.field), ` · released to every office · just now`)));
-    sparkle(rail.lastChild, 30); ctx.complete('askchange');
+    sparkle(rail.lastChild, 30); ctx.complete('askchange'); if (onRelease) onRelease(preset);
     running = false; go.disabled = false; input.value = '';
   };
   const form = h('form.ac-in', { onsubmit: (e) => { e.preventDefault(); run(input.value); } }, input, go);
@@ -44,24 +42,3 @@ function askChange(ctx) {
       h('div.ac-logwrap', h('b', A.log), log)));
 }
 
-export default {
-  id: 'roadmap', label: 'The path',
-  build(el, ctx) {
-    const phases = R.phases.map((p, i) => {
-      const card = h('button.rm-phase', { type: 'button', class: p.hero ? 'hero' : '', 'aria-expanded': p.hero ? 'true' : 'false' },
-        h('span.rm-dot', p.hero ? icon('star') : String(i + 1)),
-        h('span.rm-when', p.when), h('b.rm-title', p.title), h('span.rm-tag', p.tag), h('p.rm-body', p.body));
-      card.addEventListener('click', () => {
-        const open = card.getAttribute('aria-expanded') === 'true';
-        el.querySelectorAll('.rm-phase').forEach((c) => c.setAttribute('aria-expanded', 'false'));
-        card.setAttribute('aria-expanded', String(!open));
-        if (p.hero && !open) sparkle(card, 30);
-      });
-      return card;
-    });
-    el.appendChild(h('div.view-inner.roadmap',
-      h('div.rm-head', h('div', h('div.kicker', R.kicker), h('h2.h-lg', R.title)), h('p.muted', R.note)),
-      h('div.rm-line', phases),
-      askChange(ctx)));
-  }
-};

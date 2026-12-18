@@ -17,6 +17,7 @@ export function compute(x) {
 
 export default {
   id: 'value', label: 'Value',
+  step(d) { if (d < 0) { location.hash = '#/run/4'; return true; } return false; },
   build(el, ctx) {
     const state = Object.fromEntries(V.inputs.map((i) => [i.id, i.value]));
     const outs = {};
@@ -45,6 +46,7 @@ export default {
       extra.textContent = `≈ ${Math.round(r.extraDeals).toLocaleString('en-US')} extra deals a year at these inputs`;
     };
     el.appendChild(h('div.view-inner.value',
+      h('div.v-crumb', h('a', { href: '#/run/4' }, icon('left'), C.run.back), h('span', `Chapter 4 · Run the Network · ${C.run.steps[4].label}`)),
       h('div.v-head', h('div', h('div.kicker', V.kicker), h('h2.h-lg', V.title)),
         h('div.v-anchor', h('span', 'The destination'), h('b', V.anchor), h('em', V.anchorNote))),
       h('div.v-grid',

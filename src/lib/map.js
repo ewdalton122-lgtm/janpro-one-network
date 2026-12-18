@@ -108,3 +108,19 @@ export function resolveZip(raw) {
   for (const [n, ll] of pool) { const d = miles(pt, ll); if (!best || d < best.d) best = { n, d }; }
   return { input, office: best.n, label: officeLabel(best.n), place: best.d <= 300 ? `nearest office · about ${Math.max(5, Math.round(best.d / 5) * 5)} miles` : 'covering office for this market', how: 'nearest' };
 }
+
+export function routeOnMap(layers, officeName, { fromWeb = true } = {}) {
+  const hub = city(HQ), dest = city(officeName);
+  const run = async () => {
+    if (fromWeb) await pulseAlong(layers.fx, arcPath(WEB, hub, .18), { dur: 650, color: '#FFFFFF', r: 5 });
+    await pulseAlong(layers.fx, arcPath(hub, dest), { dur: 750, color: '#78BE21' });
+    mapRing(layers.fx, dest, { dur: 900 });
+    if (!DEMO_OFFICES.includes(officeName) && officeName !== HQ) {
+      const t = s('text', { x: dest[0] + 14, y: dest[1] - 12, class: 'route-lbl' }); t.textContent = officeName;
+      layers.fx.appendChild(t);
+      t.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 3600 }).onfinish = () => t.remove();
+    }
+  };
+  return run();
+}
+
